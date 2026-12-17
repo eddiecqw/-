@@ -1,0 +1,3173 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第16課 在台灣旅行 | 課後複習</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background-color: #FAF8F5;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Smooth subtle animations */
+    @keyframes pulseWave {
+      0%, 100% { transform: scaleY(0.5); }
+      50% { transform: scaleY(1.2); }
+    }
+    .playing-bar {
+      animation: pulseWave 0.8s ease-in-out infinite;
+    }
+    .playing-bar:nth-child(2) { animation-delay: 0.15s; }
+    .playing-bar:nth-child(3) { animation-delay: 0.3s; }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes diceShake {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-18deg) scale(1.15); }
+      50% { transform: rotate(18deg) scale(1.15); }
+      75% { transform: rotate(-10deg) scale(1.1); }
+    }
+    .dice-rolling {
+      animation: diceShake 0.45s ease-in-out infinite;
+    }
+    @keyframes ringPop {
+      0% { transform: scale(1.8); opacity: 0; }
+      70% { transform: scale(0.92); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .ring-landed {
+      animation: ringPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    /* 3D Flashcard Flip Styles */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    @keyframes petBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-8px) scale(1.04); }
+    }
+    .pet-bounce {
+      animation: petBounce 2.2s ease-in-out infinite;
+    }
+    @keyframes floatReward {
+      0% { opacity: 1; transform: translateY(0) scale(0.9); }
+      100% { opacity: 0; transform: translateY(-28px) scale(1.15); }
+    }
+    .reward-toast {
+      animation: floatReward 1.4s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Floating Reward Notification Banner -->
+  <div id="pet-reward-banner" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900/95 text-white px-4 py-3 rounded-2xl shadow-lg border border-teal-400/50 flex items-center gap-2.5 text-xs sm:text-sm font-bold fade-in">
+    <span id="pet-reward-icon" class="text-xl">🧋</span>
+    <span id="pet-reward-text">答對了！獲得 1 杯珍珠奶茶！</span>
+  </div>
+
+  <!-- Minimalist Top Header & Navigation -->
+  <header class="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur-sm border-b border-stone-200/80">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <!-- Lesson Title -->
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-xs font-semibold tracking-wider uppercase text-[#0F766E] bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200/60">
+            第16課 Lesson 16
+          </span>
+          <h1 class="text-xl sm:text-2xl font-bold text-slate-800 mt-1">
+            在台灣旅行 <span class="text-sm font-normal text-slate-500">Traveling in Taiwan</span>
+          </h1>
+        </div>
+        <!-- Global Stop Audio Button (appears when speaking) -->
+        <button id="globalStopBtn" onclick="stopAllAudio()" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 text-xs font-medium hover:bg-amber-200 transition">
+          <span>⏹ 停止聲音 Stop</span>
+      <!-- 7 Core Module Pill Navigation (Added 📖 漫畫 between 寵物家 and 聽力) -->
+      <nav class="grid grid-cols-7 gap-1 bg-stone-200/70 p-1 rounded-2xl" role="tablist">
+        <button onclick="switchTab('pet')" id="tab-pet" class="nav-pill py-2 px-0.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all bg-[#0F766E] text-white shadow-sm">
+          🐾 寵物家
+        </button>
+        <button onclick="switchTab('comic')" id="tab-comic" class="nav-pill py-2 px-0.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
+          📖 漫畫
+        </button>
+        <button onclick="switchTab('listening')" id="tab-listening" class="nav-pill py-2 px-0.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
+          🎧 聽力
+        </button>
+        <button onclick="switchTab('vocab')" id="tab-vocab" class="nav-pill py-2 px-0.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
+          🗂️ 生詞
+        </button>
+        <button onclick="switchTab('grammar')" id="tab-grammar" class="nav-pill py-2 px-0.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
+          🧩 語法
+        </button>
+        <button onclick="switchTab('reading')" id="tab-reading" class="nav-pill py-2 px-0.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
+          📰 閱讀
+        </button>
+        <button onclick="switchTab('games')" id="tab-games" class="nav-pill py-2 px-0.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
+          🎮 遊戲
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-6">
+
+    <!-- ========================================================= -->
+    <!-- MODULE 0: ZODIAC TAMAGOTCHI PET HOME (小寵物的家)          -->
+    <!-- ========================================================= -->
+    <section id="panel-pet" class="space-y-5 fade-in">
+      <!-- Step 1: Choose Chinese Zodiac Pet (Shown initially or when resetting) -->
+      <div id="pet-select-screen" class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-stone-200/70 text-center space-y-5">
+        <div class="space-y-1.5">
+          <span class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800">🥚 領養你的旅行夥伴</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-800">請選擇你的生肖小寵物！</h2>
+          <p class="text-xs sm:text-sm text-slate-500">選好生肖後，去完成聽力、生詞和語法練習，賺取台灣美食帶它去旅行長大！</p>
+        </div>
+
+        <div id="zodiac-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 max-w-xl mx-auto">
+          <!-- 12 Chinese Zodiac buttons rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Step 2: Pet Home & Raising Room (Shown after choosing a Zodiac) -->
+      <div id="pet-home-screen" class="hidden space-y-5">
+        <!-- Pet Display Stage -->
+        <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-stone-200/70 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="pet-stage-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-teal-50 text-[#0F766E] border border-teal-200">
+                Lv.1 寶寶期 🥚
+              </span>
+              <span id="pet-location-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                📍 現在在：台北
+              </span>
+            </div>
+            <button onclick="openZodiacSelector()" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-600 text-xs font-semibold transition">
+              🔄 換一隻生肖寵物
+            </button>
+          </div>
+
+          <!-- Pet Visual Avatar & Growth Appearance -->
+          <div id="pet-scenery-bg" class="relative rounded-3xl bg-gradient-to-b from-teal-50/90 via-[#FAF8F5] to-amber-50/80 border-2 border-stone-200/70 p-6 sm:p-8 flex flex-col items-center justify-center text-center overflow-hidden">
+            <!-- Speech Bubble -->
+            <div class="bg-white px-4 py-2 rounded-2xl shadow-sm border border-stone-200/80 text-xs sm:text-sm font-bold text-slate-700 mb-4 max-w-xs">
+              <span id="pet-speech">你好！我好餓，快去答題賺小籠包給我吃吧！</span>
+            </div>
+
+            <!-- Dynamic Evolving Pet Visual -->
+            <div class="pet-bounce relative flex flex-col items-center justify-center my-2">
+              <!-- Accessory on top (evolves with level!) -->
+              <div id="pet-accessory-top" class="text-2xl sm:text-3xl -mb-2 z-10">🍼</div>
+              <!-- Main Zodiac Emoji (grows larger with level!) -->
+              <div id="pet-main-emoji" class="text-6xl sm:text-7xl select-none transition-all duration-500">🐭</div>
+              <!-- Travel Gear / Companion at bottom (evolves with level!) -->
+              <div id="pet-accessory-bottom" class="flex items-center gap-1 mt-1 text-lg sm:text-xl">
+                <span>🎒</span>
+              </div>
+            </div>
+
+            <h3 id="pet-name-title" class="text-lg sm:text-xl font-bold text-slate-800 mt-3">小老鼠寶寶</h3>
+            <p id="pet-stage-desc" class="text-xs text-slate-500 mt-0.5">剛開始在台灣旅行，背著小書包！</p>
+
+            <!-- Growth EXP Progress Bar -->
+            <div class="w-full max-w-sm mt-4 space-y-1.5">
+              <div class="flex justify-between text-xs font-bold">
+                <span class="text-[#0F766E]">成長值 EXP</span>
+                <span id="pet-exp-text" class="text-slate-600">0 / 100</span>
+              </div>
+              <div class="h-3.5 bg-stone-200/90 rounded-full overflow-hidden p-0.5">
+                <div id="pet-exp-bar" class="h-full bg-gradient-to-r from-[#0F766E] to-teal-400 rounded-full transition-all duration-500" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Food Inventory & Feed Buttons -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm sm:text-base font-bold text-slate-800">🍱 台灣美食背包（點擊餵食小寵物）</h4>
+              <span class="text-[11px] text-slate-500">聽力 / 生詞 / 語法答對1題 = 1個美食</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              <button onclick="feedPet('boba')" class="p-3.5 rounded-2xl border-2 border-stone-200 bg-[#FAF8F5] hover:border-[#0F766E] hover:bg-teal-50/50 flex flex-col items-center gap-1 transition active:scale-95">
+                <span class="text-2xl sm:text-3xl">🧋</span>
+                <span class="text-xs sm:text-sm font-bold text-slate-800">珍珠奶茶</span>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-100 text-[#0F766E]">
+                  擁有: <strong id="food-count-boba">1</strong>
+                </span>
+              </button>
+
+              <button onclick="feedPet('bao')" class="p-3.5 rounded-2xl border-2 border-stone-200 bg-[#FAF8F5] hover:border-[#0F766E] hover:bg-teal-50/50 flex flex-col items-center gap-1 transition active:scale-95">
+                <span class="text-2xl sm:text-3xl">🥟</span>
+                <span class="text-xs sm:text-sm font-bold text-slate-800">小籠包</span>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                  擁有: <strong id="food-count-bao">1</strong>
+                </span>
+              </button>
+
+              <button onclick="feedPet('noodle')" class="p-3.5 rounded-2xl border-2 border-stone-200 bg-[#FAF8F5] hover:border-[#0F766E] hover:bg-teal-50/50 flex flex-col items-center gap-1 transition active:scale-95">
+                <span class="text-2xl sm:text-3xl">🍜</span>
+                <span class="text-xs sm:text-sm font-bold text-slate-800">牛肉麵</span>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800">
+                  擁有: <strong id="food-count-noodle">1</strong>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Take Pet Traveling in Taiwan -->
+          <div class="space-y-3 pt-2 border-t border-stone-100">
+            <h4 class="text-sm sm:text-base font-bold text-slate-800">🚄 帶小寵物去台灣各地旅行（消耗 1 個美食）</h4>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button onclick="travelWithPet('花蓮太魯閣', '🏞️', '好漂亮！太魯閣有山又有河！')" class="p-3 rounded-2xl border border-stone-200 bg-white hover:border-teal-400 hover:bg-teal-50/30 text-center transition">
+                <span class="text-xl block">🏞️</span>
+                <span class="text-xs font-bold text-slate-800 block mt-1">花蓮太魯閣</span>
+                <span class="text-[10px] text-slate-400">東部 · 坐火車</span>
+              </button>
+              <button onclick="travelWithPet('台中合歡山', '❄️', '哇！下雪了！合歡山好冷可是好好玩！')" class="p-3 rounded-2xl border border-stone-200 bg-white hover:border-teal-400 hover:bg-teal-50/30 text-center transition">
+                <span class="text-xl block">❄️</span>
+                <span class="text-xs font-bold text-slate-800 block mt-1">台中合歡山</span>
+                <span class="text-[10px] text-slate-400">中部 · 看下雪</span>
+              </button>
+              <button onclick="travelWithPet('南投日月潭', '🚣', '日月潭很有名，離合歡山很近！')" class="p-3 rounded-2xl border border-stone-200 bg-white hover:border-teal-400 hover:bg-teal-50/30 text-center transition">
+                <span class="text-xl block">🚣</span>
+                <span class="text-xs font-bold text-slate-800 block mt-1">南投日月潭</span>
+                <span class="text-[10px] text-slate-400">中部 · 照相片</span>
+              </button>
+              <button onclick="travelWithPet('高雄西子灣', '🌅', '我們搭高鐵去高雄，再坐捷運去西子灣！')" class="p-3 rounded-2xl border border-stone-200 bg-white hover:border-teal-400 hover:bg-teal-50/30 text-center transition">
+                <span class="text-xl block">🌅</span>
+                <span class="text-xs font-bold text-slate-800 block mt-1">高雄西子灣</span>
+                <span class="text-[10px] text-slate-400">南部 · 搭高鐵</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Shortcuts to Earn More Food -->
+          <div class="bg-teal-50/60 rounded-2xl p-4 border border-teal-200/70 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-[#0F766E]">💡 美食不夠了嗎？快去練習賺美食：</span>
+            <div class="flex gap-1.5">
+              <button onclick="switchTab('listening')" class="px-3 py-1.5 rounded-xl bg-white border border-teal-200 text-xs font-bold text-slate-700 hover:bg-teal-100">🎧 聽力</button>
+              <button onclick="switchTab('vocab')" class="px-3 py-1.5 rounded-xl bg-white border border-teal-200 text-xs font-bold text-slate-700 hover:bg-teal-100">🗂️ 生詞</button>
+              <button onclick="switchTab('grammar')" class="px-3 py-1.5 rounded-xl bg-white border border-teal-200 text-xs font-bold text-slate-700 hover:bg-teal-100">🧩 語法</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODULE 0B: COMIC READER (計畫外的台灣驚喜假期 5頁漫畫)      -->
+    <!-- ========================================================= -->
+    <section id="panel-comic" class="hidden space-y-5 fade-in">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-stone-200/70 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-50 text-[#0F766E] border border-teal-200">
+              📖 課文漫畫故事
+            </span>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-800 mt-1">計畫外的台灣驚喜假期</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="playCurrentComicPageAudio()" class="px-3.5 py-2 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white text-xs font-bold shadow-sm transition">
+              🔊 朗讀本頁對話
+            </button>
+            <span id="comic-page-badge" class="text-xs font-bold px-3 py-1.5 rounded-full bg-stone-100 text-slate-700">
+              第 1 / 5 頁
+            </span>
+          </div>
+        </div>
+
+        <!-- Comic Image Display Frame (Links directly to 1.jpg ~ 5.jpg in the same folder) -->
+        <div class="relative rounded-2xl overflow-hidden border-2 border-stone-200/80 bg-[#FAF8F5] min-h-[260px] flex items-center justify-center">
+          <img id="comic-page-img" src="1.jpg" alt="計畫外的台灣驚喜假期 第1頁"
+            class="w-full h-auto object-contain block"
+            onerror="if(window.handleComicImgError){window.handleComicImgError(this)}else{this.classList.add('hidden');document.getElementById('comic-img-fallback')?.classList.remove('hidden')}" />
+          
+          <!-- Fallback placeholder if 1.jpg ~ 5.jpg are not in the same folder yet -->
+          <div id="comic-img-fallback" class="hidden p-6 sm:p-8 text-center space-y-3 max-w-md mx-auto">
+            <div class="text-4xl">🖼️</div>
+            <h3 class="text-base font-bold text-slate-800" id="comic-fallback-title">第 1 頁漫畫圖片位置</h3>
+            <p class="text-xs text-slate-500 leading-relaxed">
+              請將 <code class="px-1.5 py-0.5 rounded bg-stone-200 text-slate-800 font-mono">1.jpg</code> ～ <code class="px-1.5 py-0.5 rounded bg-stone-200 text-slate-800 font-mono">5.jpg</code> 放在跟這個 HTML 網頁<strong>同一個資料夾</strong>中，即可顯示漫畫圖片。
+            </p>
+            <div class="p-3 rounded-xl bg-white border border-stone-200 text-left text-xs text-slate-600 space-y-1">
+              <p class="font-bold text-[#0F766E]">本頁漫畫對話內容：</p>
+              <p id="comic-fallback-script" class="leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Page Navigation Bar -->
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button onclick="changeComicPage(-1)" id="comic-prev-btn" class="px-4 py-2.5 rounded-2xl bg-stone-100 hover:bg-stone-200 text-slate-700 font-bold text-xs sm:text-sm transition disabled:opacity-40">
+            ← 上一頁
+          </button>
+
+          <!-- Page Dots 1..5 -->
+          <div class="flex items-center gap-1.5" id="comic-page-dots">
+            <button onclick="goToComicPage(0)" class="w-8 h-8 rounded-full text-xs font-bold bg-[#0F766E] text-white">1</button>
+            <button onclick="goToComicPage(1)" class="w-8 h-8 rounded-full text-xs font-bold bg-stone-100 text-slate-600">2</button>
+            <button onclick="goToComicPage(2)" class="w-8 h-8 rounded-full text-xs font-bold bg-stone-100 text-slate-600">3</button>
+            <button onclick="goToComicPage(3)" class="w-8 h-8 rounded-full text-xs font-bold bg-stone-100 text-slate-600">4</button>
+            <button onclick="goToComicPage(4)" class="w-8 h-8 rounded-full text-xs font-bold bg-stone-100 text-slate-600">5</button>
+          </div>
+
+          <button onclick="changeComicPage(1)" id="comic-next-btn" class="px-4 py-2.5 rounded-2xl bg-[#0F766E] hover:bg-teal-800 text-white font-bold text-xs sm:text-sm shadow-sm transition disabled:opacity-40">
+            下一頁 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODULE 1: LISTENING (對話播放器 + 5題純音檔聽力選擇題)     -->
+    <!-- ========================================================= -->
+    <section id="panel-listening" class="hidden space-y-6 fade-in">
+      <!-- Dialogue Player Card -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-stone-200/70 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex bg-stone-100 p-1 rounded-xl">
+            <button onclick="selectDialogue(1)" id="dlg-btn-1" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-[#0F766E] shadow-sm transition">
+              對話一 Dialogue 1
+            </button>
+            <button onclick="selectDialogue(2)" id="dlg-btn-2" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+              對話二 Dialogue 2
+            </button>
+          </div>
+          <button onclick="toggleDialogueScript()" id="toggle-script-btn" class="text-xs font-medium text-slate-500 hover:text-[#0F766E] underline underline-offset-4">
+            顯示課文文字 Show Text
+          </button>
+        </div>
+
+        <div class="bg-[#FAF8F5] rounded-2xl p-4 sm:p-5 border border-stone-200/60 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div id="dlg-wave" class="flex items-end gap-1 h-6 w-6 justify-center opacity-40">
+              <span class="w-1 h-3 bg-[#0F766E] rounded-full"></span>
+              <span class="w-1 h-5 bg-[#0F766E] rounded-full"></span>
+              <span class="w-1 h-3 bg-[#0F766E] rounded-full"></span>
+            </div>
+            <div>
+              <h2 id="dlg-title" class="font-bold text-slate-800 text-base sm:text-lg">對話一：放假以前</h2>
+              <p id="dlg-status" class="text-xs text-slate-500">正常語速 Normal Speed · 點擊播放</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 w-full sm:w-auto justify-center">
+            <button onclick="playCurrentDialogue()" class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white font-semibold text-sm flex items-center justify-center gap-1.5 shadow-sm transition">
+              <span>▶ 播放 Play</span>
+            </button>
+            <button onclick="pauseCurrentDialogue()" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-slate-700 font-semibold text-sm flex items-center justify-center gap-1.5 transition">
+              <span>⏸ 暫停 Pause</span>
+            </button>
+            <button onclick="replayCurrentDialogue()" class="px-3.5 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-600 font-semibold text-sm transition" title="重頭播放">
+              ↻
+            </button>
+          </div>
+        </div>
+
+        <!-- Optional Collapsible Dialogue Script -->
+        <div id="dlg-script-box" class="hidden pt-2 border-t border-stone-100 space-y-2.5 text-sm sm:text-base leading-relaxed text-slate-700">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Pure-Audio 5-Question Listening Quiz -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-stone-200/70 space-y-5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-lg font-bold text-slate-800">🎧 純聽力挑戰（無文字音檔題）</h3>
+            <p class="text-xs text-slate-500 mt-0.5">點擊喇叭聽題目與選項，選出正確答案（答對 1 題賺 1 個美食！）</p>
+          </div>
+          <button onclick="resetListeningQuiz()" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-semibold transition">
+            ↻ 重置 Reset
+          </button>
+        </div>
+
+        <div id="listening-quiz-container" class="space-y-4">
+          <!-- 5 Pure-Audio Questions rendered by JS -->
+        </div>
+
+        <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p id="listening-feedback" class="text-sm font-semibold text-slate-600"></p>
+          <button onclick="checkListeningQuiz()" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-[#0F766E] hover:bg-teal-800 text-white font-bold text-sm shadow-sm transition">
+            ✓ 提交答案 Check Answers
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODULE 2: VOCABULARY (49個生詞：翻轉卡片 + 點擊 + 輸入)    -->
+    <!-- ========================================================= -->
+    <section id="panel-vocab" class="hidden space-y-5 fade-in">
+      <!-- Top Controls: Mode Switch + Shuffle/Reset -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-stone-200/70 flex flex-wrap items-center justify-between gap-3">
+        <!-- Mode Toggle (3 Modes: Flip Card, Click Choice, Type) -->
+        <div class="flex bg-stone-100 p-1 rounded-2xl">
+          <button onclick="setVocabMode('flip')" id="vmode-flip" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#0F766E] text-white shadow-sm transition">
+            🔄 卡片翻轉
+          </button>
+          <button onclick="setVocabMode('choice')" id="vmode-choice" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">
+            👆 點擊選擇
+          </button>
+          <button onclick="setVocabMode('type')" id="vmode-type" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">
+            ⌨️ 寫字輸入
+          </button>
+        </div>
+
+        <!-- Progress & Reset -->
+        <div class="flex items-center gap-2">
+          <span id="vocab-progress" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-teal-50 text-[#0F766E] border border-teal-200/70">
+            1 / 49
+          </span>
+          <span id="vocab-streak-badge" class="hidden text-xs font-semibold px-3 py-1.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200/70">
+            🔥 連對 <strong id="vocab-streak">0</strong>
+          </span>
+          <button onclick="resetAndShuffleVocab()" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-bold transition">
+            🔀 重新開始
+          </button>
+        </div>
+      </div>
+
+      <!-- MODE 0: 3D FLIP CARD AREA (All 49 Vocabulary Words) -->
+      <div id="vocab-flip-area" class="space-y-4">
+        <div onclick="toggleFlipCard()" class="perspective-1000 cursor-pointer select-none mx-auto max-w-lg">
+          <div id="flip-card-inner" class="transform-style-3d relative w-full min-h-[290px] sm:min-h-[320px]">
+            <!-- FRONT SIDE: Chinese Word + Pronunciation Button -->
+            <div class="backface-hidden absolute inset-0 bg-white rounded-3xl p-6 sm:p-8 shadow-sm border-2 border-stone-200/80 hover:border-teal-300 flex flex-col items-center justify-center text-center gap-4">
+              <span class="text-[11px] font-semibold px-3 py-1 rounded-full bg-stone-100 text-slate-500">
+                點擊卡片翻面查看意思與例句 · Tap to Flip
+              </span>
+              <h2 id="flip-front-word" class="text-4xl sm:text-6xl font-bold text-slate-800 tracking-wide my-2">
+                旅行
+              </h2>
+              <button type="button" onclick="event.stopPropagation(); playCurrentVocabAudio()"
+                class="px-5 py-2.5 rounded-2xl bg-teal-50 hover:bg-teal-100 text-[#0F766E] border border-teal-200 font-bold text-sm flex items-center gap-2 shadow-sm transition active:scale-95">
+                <span class="text-lg">🔊</span>
+                <span>聽生詞朗讀</span>
+              </button>
+            </div>
+
+            <!-- BACK SIDE: English Meaning + Pinyin + Chinese Example Sentence -->
+            <div class="backface-hidden rotate-y-180 absolute inset-0 bg-[#FAF8F5] rounded-3xl p-6 sm:p-8 shadow-sm border-2 border-[#0F766E]/60 flex flex-col items-center justify-center text-center gap-3">
+              <div class="flex items-center gap-2">
+                <span id="flip-back-word" class="text-xl font-bold text-[#0F766E]">旅行</span>
+                <span id="flip-back-pos" class="text-xs font-semibold px-2 py-0.5 rounded bg-white border border-stone-200 text-slate-500">Vi</span>
+                <span id="flip-back-pinyin" class="text-sm font-semibold text-slate-600">lǚxíng</span>
+              </div>
+
+              <p id="flip-back-en" class="text-lg sm:text-xl font-bold text-slate-800">
+                to travel; to take a trip
+              </p>
+
+              <div class="w-full bg-white rounded-2xl p-4 border border-stone-200/80 mt-1 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold text-slate-400">中文例句 Example</span>
+                  <button type="button" onclick="event.stopPropagation(); playCurrentVocabExampleAudio()"
+                    class="px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-[#0F766E] text-xs font-bold flex items-center gap-1 transition">
+                    <span>🔊 聽例句</span>
+                  </button>
+                </div>
+                <p id="flip-back-ex" class="text-sm sm:text-base font-medium text-slate-700 leading-relaxed text-left">
+                  我喜歡去旅行，因為可以認識很多有趣的人。
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Prev / Flip / Next Controls -->
+        <div class="flex items-center justify-center gap-3 max-w-lg mx-auto">
+          <button onclick="prevFlipCard()" class="flex-1 py-3 px-4 rounded-2xl bg-white hover:bg-stone-100 border border-stone-200 text-slate-700 font-bold text-sm transition">
+            ← 上一個
+          </button>
+          <button onclick="toggleFlipCard()" class="py-3 px-5 rounded-2xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-[#0F766E] font-bold text-sm transition">
+            🔄 翻面
+          </button>
+          <button onclick="nextFlipCard()" class="flex-1 py-3 px-4 rounded-2xl bg-[#0F766E] hover:bg-teal-800 text-white font-bold text-sm shadow-sm transition">
+            下一個 →
+          </button>
+        </div>
+      </div>
+
+      <!-- MODE 1 & 2: PRACTICE CARD (Click Choice & Typing) -->
+      <div id="vocab-card" class="hidden bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-stone-200/70 text-center space-y-6">
+        
+        <!-- Audio & Prompt Display -->
+        <div class="space-y-3">
+          <button onclick="playCurrentVocabAudio()" class="mx-auto w-16 h-16 rounded-full bg-teal-50 hover:bg-teal-100 text-[#0F766E] border-2 border-teal-200 flex items-center justify-center text-2xl shadow-sm transition active:scale-95" title="聽發音">
+            🔊
+          </button>
+          <div>
+            <p id="vocab-english" class="text-xl sm:text-2xl font-bold text-slate-800">to travel; to take a trip</p>
+            <div class="mt-1.5 flex items-center justify-center gap-2">
+              <span id="vocab-pos" class="text-xs font-medium px-2 py-0.5 rounded bg-stone-100 text-slate-500">Vi</span>
+              <button onclick="toggleVocabPinyin()" id="vocab-pinyin-btn" class="text-xs text-[#0F766E] hover:underline">
+                顯示拼音 Pinyin
+              </button>
+              <span id="vocab-pinyin" class="hidden text-sm font-medium text-[#0F766E]">lǚxíng</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode A: Click Multiple Choice Grid -->
+        <div id="vocab-choice-area" class="grid grid-cols-2 gap-3 max-w-md mx-auto">
+          <!-- 4 Options rendered dynamically -->
+        </div>
+
+        <!-- Mode B: Typing / Writing Input Area -->
+        <div id="vocab-type-area" class="hidden max-w-md mx-auto space-y-3">
+          <input type="text" id="vocab-type-input" autocomplete="off" placeholder="請輸入繁體中文 (Type Chinese)..." 
+            class="w-full text-center text-xl font-bold py-3.5 px-4 rounded-2xl border-2 border-stone-200 focus:border-[#0F766E] focus:outline-none bg-[#FAF8F5]" />
+          <div class="flex gap-2 justify-center">
+            <button onclick="checkVocabTyping()" class="flex-1 py-3 px-5 rounded-2xl bg-[#0F766E] hover:bg-teal-800 text-white font-bold text-sm shadow-sm transition">
+              ✓ 檢查 Check
+            </button>
+            <button onclick="skipOrRevealVocabTyping()" class="py-3 px-4 rounded-2xl bg-stone-100 hover:bg-stone-200 text-slate-600 font-semibold text-xs transition">
+              看答案 Answer
+            </button>
+          </div>
+        </div>
+
+        <!-- Instant Feedback Box -->
+        <div id="vocab-feedback" class="hidden rounded-2xl p-4 text-sm font-medium max-w-md mx-auto">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Next Word Button -->
+        <div id="vocab-next-wrap" class="hidden">
+          <button onclick="nextVocabQuestion()" class="px-8 py-3 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm shadow-sm transition">
+            下一題 Next →
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODULE 3: GRAMMAR (6個語法點 × 各10題題庫，每次顯示2題)    -->
+    <!-- ========================================================= -->
+    <section id="panel-grammar" class="hidden space-y-5 fade-in">
+      <!-- Grammar Point Selector -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-stone-200/70 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base sm:text-lg font-bold text-slate-800">🧩 選擇語法點 Grammar Points</h2>
+          <button onclick="resetCurrentGrammar()" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-semibold transition">
+            ↻ 重置本語法
+          </button>
+        </div>
+        <div id="grammar-tabs" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Active Grammar Pattern Card + 2-Question Adaptive Quiz -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-stone-200/70 space-y-5">
+        <div class="bg-teal-50/70 rounded-2xl p-4 border border-teal-200/70">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 id="grammar-pattern-title" class="text-base sm:text-lg font-bold text-[#0F766E]"></h3>
+            <span id="grammar-mastery-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white text-slate-600 border border-stone-200">
+              已通過: 0 / 10 題
+            </span>
+          </div>
+          <p id="grammar-pattern-desc" class="text-xs sm:text-sm text-slate-600 mt-1"></p>
+        </div>
+
+        <!-- Two Questions Container -->
+        <div id="grammar-two-questions" class="space-y-4">
+          <!-- 2 Questions rendered dynamically -->
+        </div>
+
+        <!-- Submit / Next Batch Actions -->
+        <div class="pt-1 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p id="grammar-batch-feedback" class="text-sm font-semibold"></p>
+          <div class="flex gap-2 w-full sm:w-auto justify-end">
+            <button id="grammar-submit-btn" onclick="submitGrammarBatch()" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-[#0F766E] hover:bg-teal-800 text-white font-bold text-sm shadow-sm transition">
+              ✓ 檢查這兩題 Check
+            </button>
+            <button id="grammar-next-batch-btn" onclick="loadNextTwoGrammarQuestions()" class="hidden w-full sm:w-auto px-6 py-3 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm shadow-sm transition">
+              再試兩題 Try 2 New →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODULE 4: READING (短文朗讀 + 台灣知識王 + 句子拼圖排排看)  -->
+    <!-- ========================================================= -->
+    <section id="panel-reading" class="hidden space-y-5 fade-in">
+      <!-- Reading Text Card -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-stone-200/70 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-3">
+          <h2 class="text-lg sm:text-xl font-bold text-slate-800">📖 短文：介紹台灣</h2>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="playReadingAudio()" class="px-3.5 py-2 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white text-xs font-bold shadow-sm transition">
+              🔊 朗讀短文
+            </button>
+            <button onclick="toggleReadingPinyin()" id="btn-read-pinyin" class="px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-semibold transition">
+              拼音 Pinyin
+            </button>
+            <button onclick="toggleReadingEnglish()" id="btn-read-en" class="px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-semibold transition">
+              英文 English
+            </button>
+          </div>
+        </div>
+
+        <div id="reading-text-content" class="space-y-4 text-base sm:text-lg leading-loose text-slate-800">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Fun Activity 1: Taiwan Fact Check (True / False) -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-stone-200/70 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-800">🇹🇼 趣味活動一：台灣知識王（對或錯）</h3>
+            <p class="text-xs text-slate-500">根據短文內容，判斷下面的句子是「對」還是「錯」</p>
+          </div>
+          <button onclick="resetReadingTF()" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-semibold">
+            ↻ 重玩
+          </button>
+        </div>
+        <div id="reading-tf-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Fun Activity 2: Sentence Unscrambling Puzzle -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-stone-200/70 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-800">🧩 趣味活動二：句子拼圖排排看</h3>
+            <p class="text-xs text-slate-500">點擊詞語卡片，排出正確的句子</p>
+          </div>
+          <span id="puzzle-progress" class="text-xs font-semibold px-3 py-1 rounded-full bg-teal-50 text-[#0F766E]">第 1 / 3 題</span>
+        </div>
+
+        <div class="bg-[#FAF8F5] rounded-2xl p-4 sm:p-5 border border-stone-200/70 space-y-4">
+          <p id="puzzle-hint" class="text-xs font-medium text-slate-500"></p>
+          <div id="puzzle-answer-zone" class="min-h-[56px] p-3 rounded-xl bg-white border-2 border-dashed border-teal-300 flex flex-wrap items-center justify-center gap-2">
+            <!-- Selected tiles -->
+          </div>
+          <div id="puzzle-tiles-pool" class="flex flex-wrap items-center justify-center gap-2">
+            <!-- Available tiles -->
+          </div>
+          <div class="flex items-center justify-center gap-2 pt-1">
+            <button onclick="clearCurrentPuzzle()" class="px-4 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-slate-700 text-xs font-semibold">
+              清除 Clear
+            </button>
+            <button onclick="checkPuzzleAnswer()" class="px-5 py-2 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white text-xs font-bold shadow-sm">
+              ✓ 檢查 Check
+            </button>
+            <button onclick="nextPuzzle()" id="puzzle-next-btn" class="hidden px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm">
+              下一句 →
+            </button>
+          </div>
+          <p id="puzzle-feedback" class="text-center text-sm font-bold"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODULE 5: GAMES (4款電子桌遊型趣味互動活動)               -->
+    <!-- ========================================================= -->
+    <section id="panel-games" class="hidden space-y-5 fade-in">
+
+      <!-- 4-Game Sub-Navigation Switcher -->
+      <div class="bg-white rounded-3xl p-2 shadow-sm border border-stone-200/70 grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+        <button onclick="switchGameSubTab('monopoly')" id="gsub-monopoly" class="py-2.5 px-2 rounded-2xl text-xs sm:text-sm font-bold bg-[#0F766E] text-white shadow-sm transition">
+          🎲 環島大富翁
+        </button>
+        <button onclick="switchGameSubTab('yumi')" id="gsub-yumi" class="py-2.5 px-2 rounded-2xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-stone-100 transition">
+          💕 跟友美旅行
+        </button>
+        <button onclick="switchGameSubTab('bingo')" id="gsub-bingo" class="py-2.5 px-2 rounded-2xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-stone-100 transition">
+          ⭕ 夜市套圈圈
+        </button>
+        <button onclick="switchGameSubTab('scramble')" id="gsub-scramble" class="py-2.5 px-2 rounded-2xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-stone-100 transition">
+          🧩 句子重組
+        </button>
+      </div>
+
+      <!-- ======================================================= -->
+      <!-- GAME 1: 環島大富翁 (Island-Hopping Monopoly - Quiz Spots) -->
+      <!-- ======================================================= -->
+      <div id="game-box-monopoly" class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-stone-200/70 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-800">🎲 環島大富翁：台灣旅行大冒險</h2>
+            <p class="text-xs text-slate-500">擲骰子環島旅行，回答每個地點的生詞與語法挑戰！</p>
+          </div>
+          <button onclick="initMonopolyGame()" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-semibold transition">
+            ↻ 重新開始
+          </button>
+        </div>
+
+        <!-- Status Bar: Money, Time, Solved Challenges -->
+        <div class="grid grid-cols-3 gap-2.5 bg-[#FAF8F5] p-3.5 rounded-2xl border border-stone-200/70 text-center">
+          <div>
+            <span class="text-[11px] text-slate-500 block">旅費 Money</span>
+            <strong id="mono-money" class="text-base sm:text-lg font-bold text-[#0F766E]">$5,000</strong>
+          </div>
+          <div class="border-x border-stone-200">
+            <span class="text-[11px] text-slate-500 block">剩餘時間 Time</span>
+            <strong id="mono-time" class="text-base sm:text-lg font-bold text-amber-600">72 小時</strong>
+          </div>
+          <div>
+            <span class="text-[11px] text-slate-500 block">答對挑戰 Solved</span>
+            <strong id="mono-solved-count" class="text-base sm:text-lg font-bold text-slate-800">0 題</strong>
+          </div>
+        </div>
+
+        <!-- 12-Tile Loop Board (4x4 Outer Ring) -->
+        <div id="mono-board" class="grid grid-cols-4 gap-2">
+          <!-- Rendered dynamically by JS -->
+        </div>
+
+        <!-- Center Action / Location Question Card Area -->
+        <div class="bg-[#FAF8F5] rounded-2xl p-4 sm:p-5 border-2 border-teal-200/80 text-center space-y-3">
+          <div id="mono-event-box" class="space-y-2">
+            <p class="text-sm sm:text-base font-bold text-slate-800">出發囉！你現在在【台北車站】🚉</p>
+            <p class="text-xs text-slate-500">點擊「擲骰子」前往下一個地點並回答問題！</p>
+          </div>
+
+          <div id="mono-choices-box" class="flex flex-col sm:flex-row flex-wrap justify-center gap-2 max-w-lg mx-auto">
+            <!-- Dynamic location question buttons -->
+          </div>
+
+          <div id="mono-dice-area" class="pt-1">
+            <button onclick="rollMonopolyDice()" id="mono-roll-btn" class="px-7 py-3 rounded-2xl bg-[#0F766E] hover:bg-teal-800 text-white font-bold text-sm sm:text-base shadow-sm inline-flex items-center gap-2 transition active:scale-95">
+              <span id="mono-dice-icon" class="text-xl inline-block">🎲</span>
+              <span>擲骰子前進 Roll Dice</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================================================= -->
+      <!-- GAME 2: 「跟友美去旅行」戀愛旅行規劃師 (Travel RPG)      -->
+      <!-- ======================================================= -->
+      <div id="game-box-yumi" class="hidden bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-stone-200/70 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-800">💕 跟友美去旅行：旅行規劃師</h2>
+            <p class="text-xs text-slate-500">幫中明計畫三天兩夜的旅行，讓友美開心！</p>
+          </div>
+          <button onclick="initYumiGame()" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-semibold transition">
+            ↻ 重新規劃
+          </button>
+        </div>
+
+        <!-- Hearts Meter & Stage Progress -->
+        <div class="bg-[#FAF8F5] rounded-2xl p-3.5 border border-stone-200/70 flex items-center justify-between">
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs font-bold text-slate-600">友美好感度：</span>
+            <span id="yumi-hearts" class="text-base sm:text-lg tracking-wider">❤️❤️❤️🤍🤍</span>
+          </div>
+          <span id="yumi-stage-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-teal-50 text-[#0F766E] border border-teal-200">
+            第 1 / 5 關
+          </span>
+        </div>
+
+        <!-- Active Story Stage Card -->
+        <div id="yumi-stage-card" class="bg-[#FAF8F5] rounded-2xl p-5 border border-stone-200/80 space-y-4">
+          <!-- Rendered dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- ======================================================= -->
+      <!-- GAME 3: 夜市套圈圈 & 賓果連線 (Classroom Sentence Bingo)  -->
+      <!-- ======================================================= -->
+      <div id="game-box-bingo" class="hidden bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-stone-200/70 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-800">⭕ 夜市套圈圈 & 賓果連線</h2>
+            <p class="text-xs sm:text-sm font-semibold text-[#0F766E] mt-0.5">課堂小遊戲：使用連線的詞造句</p>
+          </div>
+          <button onclick="initBingoGame()" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-semibold transition">
+            🔀 換一盤新遊戲
+          </button>
+        </div>
+
+        <!-- 3x3 Night Market Bingo Board -->
+        <div id="bingo-grid" class="grid grid-cols-3 gap-2.5 max-w-md mx-auto">
+          <!-- 9 Tiles rendered dynamically -->
+        </div>
+
+        <!-- Moving Aiming Bar & Toss Trigger -->
+        <div class="max-w-md mx-auto bg-[#FAF8F5] p-4 rounded-2xl border border-stone-200/80 space-y-3 text-center">
+          <div class="relative h-4 bg-stone-200 rounded-full overflow-hidden">
+            <!-- Sweet-spot indicator -->
+            <div class="absolute inset-y-0 left-[25%] right-[25%] bg-teal-200/70"></div>
+            <!-- Moving ring cursor -->
+            <div id="bingo-aim-cursor" class="absolute top-0 bottom-0 w-6 -ml-3 rounded-full bg-[#0F766E] shadow transition-none" style="left: 50%;"></div>
+          </div>
+          <div class="flex items-center justify-center gap-3">
+            <button onclick="tossNightMarketRing()" id="bingo-toss-btn" class="w-full py-3 px-6 rounded-2xl bg-[#0F766E] hover:bg-teal-800 text-white font-bold text-sm sm:text-base shadow-sm transition active:scale-95">
+              ⭕ 丟出圈圈！Toss Ring
+            </button>
+          </div>
+          <p id="bingo-feedback" class="text-xs sm:text-sm font-bold min-h-[20px] text-slate-600">
+            抓準時間按「丟出圈圈」，或直接點擊格子套圈圈！
+          </p>
+          <!-- Bingo Line Words Prompt for Classroom Sentence Making -->
+          <div id="bingo-sentence-prompt" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 space-y-1">
+            <p class="text-xs font-bold">🎉 連線成功！請用這三個詞造一個句子：</p>
+            <p id="bingo-line-words" class="text-base sm:text-lg font-bold text-[#0F766E]"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================================================= -->
+      <!-- GAME 4: 句子重組 (Random Dialogue/Vocab/Grammar Scramble) -->
+      <!-- ======================================================= -->
+      <div id="game-box-scramble" class="hidden bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-stone-200/70 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-800">🧩 句子重組挑戰</h2>
+            <p class="text-xs text-slate-500">結合課文對話、生詞例句與語法例句（順序隨機）</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="gscramble-progress" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-50 text-[#0F766E]">第 1 / 12 題</span>
+            <button onclick="initGameScramble()" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-semibold transition">
+              🔀 重新洗牌
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-[#FAF8F5] rounded-2xl p-4 sm:p-5 border border-stone-200/70 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="gscramble-tag" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">對話句子</span>
+            <p id="gscramble-hint" class="text-xs font-medium text-slate-500"></p>
+          </div>
+
+          <!-- Answer Drop Zone -->
+          <div id="gscramble-answer-zone" class="min-h-[58px] p-3 rounded-xl bg-white border-2 border-dashed border-teal-300 flex flex-wrap items-center justify-center gap-2">
+            <span class="text-xs text-slate-400">點擊下方詞語卡片排出正確句子...</span>
+          </div>
+
+          <!-- Word Tiles Pool -->
+          <div id="gscramble-tiles-pool" class="flex flex-wrap items-center justify-center gap-2 pt-1">
+            <!-- Tiles rendered dynamically -->
+          </div>
+
+          <!-- Controls & Feedback -->
+          <div class="flex items-center justify-center gap-2 pt-2">
+            <button onclick="clearCurrentGameScramble()" class="px-4 py-2.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-slate-700 text-xs font-semibold">
+              清除重排 Clear
+            </button>
+            <button onclick="checkGameScrambleAnswer()" class="px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white text-xs font-bold shadow-sm">
+              ✓ 檢查句子 Check
+            </button>
+            <button onclick="nextGameScramble()" id="gscramble-next-btn" class="hidden px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm">
+              下一題 →
+            </button>
+          </div>
+          <p id="gscramble-feedback" class="text-center text-sm font-bold"></p>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Minimalist Footer -->
+  <footer class="py-5 text-center text-xs text-slate-400">
+    時代華語 Modern Chinese Book 1 · 第16課 在台灣旅行
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT DATA & INTERACTIVE LOGIC                       -->
+  <!-- ========================================================= -->
+  <script>
+    /**
+     * ============================================================================
+     * 1. THREE-TIER AUDIO ENGINE: LOCAL MP3 -> FOUNDRY TTS (WITH CACHE) -> WEB SPEECH
+     * ============================================================================
+     * 部署前建議：趁臨時 API Key 有效時，先在本機用腳本將全部音檔存入 `audio/` 資料夾，
+     * 部署到 Vercel 後將 apiKey 留空，學生端即可 100% 讀取本地 MP3，零延遲且安全！
+     */
+    const FOUNDRY_TTS_CONFIG = {
+      // TODO: 請填入朋友提供的 Foundry TTS 端點網址 (例如 https://xxx.openai.azure.com/... 或自訂 proxy URL)
+      endpoint: "https://YOUR-FOUNDRY-TTS-ENDPOINT",
+      // TODO: 僅供本機測試使用，部署至 Vercel 前建議清空 ""
+      apiKey: "",
+      // 台灣腔調男女聲設定 (Azure/Foundry 常用台灣語音名稱)
+      voices: {
+        female: "zh-TW-HsiaoChenNeural", // 台灣溫柔女聲 (預設：旁白、短文、生詞)
+        male:   "zh-TW-YunJheNeural"     // 台灣自然男聲 (可指定用於男角對話)
+      },
+      defaultGender: "female",
+      // 是否開啟「本地缺少 MP3 時即時呼叫 Foundry TTS」
+      enableLiveFallback: true
+    };
+
+    const AUDIO_CONFIG = {
+      // 課文對話與短文 (Dialogues & Reading)
+      dialogue1: "audio/dialogue1.mp3",
+      dialogue2: "audio/dialogue2.mp3",
+      reading:   "audio/reading.mp3",
+
+      // 聽力測驗 5 題：題目與選項皆為純音檔 (Pure-Audio Listening Quiz)
+      q1_prompt: "audio/q1_prompt.mp3",
+      q1_optA:   "audio/q1_optA.mp3",
+      q1_optB:   "audio/q1_optB.mp3",
+      q1_optC:   "audio/q1_optC.mp3",
+      q1_optD:   "audio/q1_optD.mp3",
+
+      q2_prompt: "audio/q2_prompt.mp3",
+      q2_optA:   "audio/q2_optA.mp3",
+      q2_optB:   "audio/q2_optB.mp3",
+      q2_optC:   "audio/q2_optC.mp3",
+      q2_optD:   "audio/q2_optD.mp3",
+
+      q3_prompt: "audio/q3_prompt.mp3",
+      q3_optA:   "audio/q3_optA.mp3",
+      q3_optB:   "audio/q3_optB.mp3",
+      q3_optC:   "audio/q3_optC.mp3",
+      q3_optD:   "audio/q3_optD.mp3",
+
+      q4_prompt: "audio/q4_prompt.mp3",
+      q4_optA:   "audio/q4_optA.mp3",
+      q4_optB:   "audio/q4_optB.mp3",
+      q4_optC:   "audio/q4_optC.mp3",
+      q4_optD:   "audio/q4_optD.mp3",
+
+      q5_prompt: "audio/q5_prompt.mp3",
+      q5_optA:   "audio/q5_optA.mp3",
+      q5_optB:   "audio/q5_optB.mp3",
+      q5_optC:   "audio/q5_optC.mp3",
+      q5_optD:   "audio/q5_optD.mp3"
+    };
+
+    // Global Audio State & Memory/Browser Cache (防止重複呼叫端點)
+    let currentHtmlAudio = null;
+    let isAudioPaused = false;
+    let currentActiveKey = null;
+    const TTS_CACHE_NAME = "l16-foundry-tts-cache-v1";
+    const memoryBlobUrlCache = new Map();
+
+    /**
+     * 啟動時輕量檢查本地 `audio/` 語音包是否就緒（僅檢查代表性檔案，不消耗 API 額度）
+     */
+    async function checkLocalAudioPack() {
+      const sampleKeys = ["dialogue1", "dialogue2", "reading", "q1_prompt"];
+      const missing = [];
+      for (const k of sampleKeys) {
+        try {
+          const res = await fetch(AUDIO_CONFIG[k], { method: "HEAD" });
+          if (!res.ok) missing.push(AUDIO_CONFIG[k]);
+        } catch {
+          missing.push(AUDIO_CONFIG[k]);
+        }
+      }
+      if (missing.length === 0) {
+        console.info("✅ 本地語音包檢查通過：優先使用本地 audio/*.mp3");
+      } else {
+        console.info(`ℹ️ 偵測到部分本地音檔尚未放入 (${missing.join(", ")})，將於播放時自動嘗試 Foundry TTS 快取或瀏覽器語音備援。`);
+      }
+    }
+
+    /**
+     * 呼叫 Foundry TTS 端點並自動存入瀏覽器 Cache Storage
+     * 同一段文字 + 同一聲線在該裝置只會打一次 API！
+     */
+    async function fetchFoundryTTSBlobUrl(text, gender = FOUNDRY_TTS_CONFIG.defaultGender) {
+      const voice = FOUNDRY_TTS_CONFIG.voices[gender] || FOUNDRY_TTS_CONFIG.voices.female;
+      const cacheKey = `${voice}::${text}`;
+
+      // 1. 先查記憶體快取 (最快，同頁面重播 0 延遲)
+      if (memoryBlobUrlCache.has(cacheKey)) {
+        return memoryBlobUrlCache.get(cacheKey);
+      }
+
+      // 2. 再查瀏覽器 Cache Storage (重新整理網頁也不用重打 API)
+      const syntheticCacheUrl = `/__foundry_tts_cache__/${encodeURIComponent(cacheKey)}`;
+      if ("caches" in window) {
+        try {
+          const cache = await caches.open(TTS_CACHE_NAME);
+          const cachedResp = await cache.match(syntheticCacheUrl);
+          if (cachedResp) {
+            const blob = await cachedResp.blob();
+            const blobUrl = URL.createObjectURL(blob);
+            memoryBlobUrlCache.set(cacheKey, blobUrl);
+            return blobUrl;
+          }
+        } catch (err) {
+          console.warn("讀取瀏覽器 TTS 快取失敗：", err);
+        }
+      }
+
+      // 3. 若未設定端點或未填 API Key，直接拋出讓上層退回 Web Speech
+      if (
+        !FOUNDRY_TTS_CONFIG.enableLiveFallback ||
+        !FOUNDRY_TTS_CONFIG.endpoint ||
+        FOUNDRY_TTS_CONFIG.endpoint.includes("YOUR-FOUNDRY-TTS-ENDPOINT") ||
+        !FOUNDRY_TTS_CONFIG.apiKey
+      ) {
+        throw new Error("Foundry TTS endpoint or API key not configured");
+      }
+
+      // 4. 呼叫 Foundry TTS 端點 (支援常見 OpenAI-compatible JSON 格式)
+      const resp = await fetch(FOUNDRY_TTS_CONFIG.endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${FOUNDRY_TTS_CONFIG.apiKey}`,
+          "api-key": FOUNDRY_TTS_CONFIG.apiKey
+        },
+        body: JSON.stringify({
+          input: text,
+          voice: voice,
+          language: "zh-TW",
+          response_format: "mp3"
+        })
+      });
+
+      if (!resp.ok) {
+        throw new Error(`Foundry TTS HTTP ${resp.status}`);
+      }
+
+      const audioBlob = await resp.blob();
+      const blobUrl = URL.createObjectURL(audioBlob);
+      memoryBlobUrlCache.set(cacheKey, blobUrl);
+
+      // 寫入 Cache Storage 供下次載入重用
+      if ("caches" in window) {
+        try {
+          const cache = await caches.open(TTS_CACHE_NAME);
+          await cache.put(
+            syntheticCacheUrl,
+            new Response(audioBlob, { headers: { "Content-Type": "audio/mpeg" } })
+          );
+        } catch (err) {
+          console.warn("寫入瀏覽器 TTS 快取失敗：", err);
+        }
+      }
+
+      return blobUrl;
+    }
+
+    /**
+     * 播放 HTML5 Audio URL 的共用輔助函式
+     */
+    function playAudioFromUrl(url, rate, onEndCallback, onErrorCallback) {
+      const audio = new Audio(url);
+      audio.playbackRate = rate;
+
+      audio.addEventListener('canplaythrough', () => {
+        currentHtmlAudio = audio;
+        updateAudioUIState(true);
+        audio.play().catch(onErrorCallback);
+      }, { once: true });
+
+      audio.addEventListener('ended', () => {
+        currentHtmlAudio = null;
+        currentActiveKey = null;
+        updateAudioUIState(false);
+        if (onEndCallback) onEndCallback();
+      }, { once: true });
+
+      audio.addEventListener('error', onErrorCallback, { once: true });
+      audio.load();
+    }
+
+    /**
+     * Three-Tier Smart Audio Player
+     * 1. 本地預錄音檔 (`audio/{key}.mp3`)
+     * 2. Foundry TTS 端點（含瀏覽器 Cache Storage 快取，不重複消耗 API）
+     * 3. 瀏覽器內建台灣國語 (Web Speech API `zh-TW`)
+     */
+    function playAudio(key, fallbackText, rate = 1.0, onEndCallback = null, gender = FOUNDRY_TTS_CONFIG.defaultGender) {
+      // If resuming paused speech or audio
+      if (isAudioPaused && currentActiveKey === key) {
+        if (currentHtmlAudio) {
+          currentHtmlAudio.play();
+          isAudioPaused = false;
+          updateAudioUIState(true);
+          return;
+        }
+        if ('speechSynthesis' in window && window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+          isAudioPaused = false;
+          updateAudioUIState(true);
+          return;
+        }
+      }
+
+      // Stop any ongoing playback first
+      stopAllAudio();
+      currentActiveKey = key;
+      isAudioPaused = false;
+
+      const mp3Path = AUDIO_CONFIG[key] || `audio/${key}.mp3`;
+      let fallbackTriggered = false;
+
+      const triggerFoundryOrTTS = async () => {
+        if (fallbackTriggered) return;
+        fallbackTriggered = true;
+        currentHtmlAudio = null;
+
+        // Tier 2: 嘗試 Foundry TTS（會先讀快取）
+        try {
+          const blobUrl = await fetchFoundryTTSBlobUrl(fallbackText, gender);
+          if (currentActiveKey !== key) return; // 使用者已切換其他音檔
+          playAudioFromUrl(blobUrl, rate, onEndCallback, () => {
+            speakWithWebSpeech(fallbackText, rate, () => {
+              currentActiveKey = null;
+              updateAudioUIState(false);
+              if (onEndCallback) onEndCallback();
+            });
+          });
+        } catch {
+          // Tier 3: 退回瀏覽器內建台灣國語朗讀
+          if (currentActiveKey !== key) return;
+          speakWithWebSpeech(fallbackText, rate, () => {
+            currentActiveKey = null;
+            updateAudioUIState(false);
+            if (onEndCallback) onEndCallback();
+          });
+        }
+      };
+
+      // Tier 1: 優先讀取本地 MP3
+      playAudioFromUrl(mp3Path, rate, onEndCallback, triggerFoundryOrTTS);
+    }
+
+    function speakWithWebSpeech(text, rate = 1.0, onEnd = null) {
+      if (!('speechSynthesis' in window)) {
+        if (onEnd) onEnd();
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'zh-TW';
+      utterance.rate = rate; // Normal speed = 1.0
+
+      // Prefer Taiwan Mandarin voice if available
+      const voices = window.speechSynthesis.getVoices();
+      const twVoice = voices.find(v => v.lang.includes('zh-TW')) || voices.find(v => v.lang.includes('zh'));
+      if (twVoice) utterance.voice = twVoice;
+
+      utterance.onstart = () => updateAudioUIState(true);
+      utterance.onend = () => {
+        updateAudioUIState(false);
+        if (onEnd) onEnd();
+      };
+      utterance.onerror = () => {
+        updateAudioUIState(false);
+        if (onEnd) onEnd();
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function pauseAudio() {
+      if (currentHtmlAudio && !currentHtmlAudio.paused) {
+        currentHtmlAudio.pause();
+        isAudioPaused = true;
+        updateAudioUIState(false, true);
+      } else if ('speechSynthesis' in window && window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+        window.speechSynthesis.pause();
+        isAudioPaused = true;
+        updateAudioUIState(false, true);
+      }
+    }
+
+    function stopAllAudio() {
+      if (currentHtmlAudio) {
+        currentHtmlAudio.pause();
+        currentHtmlAudio.currentTime = 0;
+        currentHtmlAudio = null;
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      isAudioPaused = false;
+      currentActiveKey = null;
+      updateAudioUIState(false, false);
+    }
+
+    function updateAudioUIState(isPlaying, isPaused = false) {
+      const stopBtn = document.getElementById('globalStopBtn');
+      const wave = document.getElementById('dlg-wave');
+      const status = document.getElementById('dlg-status');
+
+      if (isPlaying) {
+        stopBtn.classList.remove('hidden');
+        stopBtn.classList.add('flex');
+      } else {
+        stopBtn.classList.add('hidden');
+        stopBtn.classList.remove('flex');
+      }
+
+      if (currentActiveKey === 'dialogue1' || currentActiveKey === 'dialogue2') {
+        if (isPlaying) {
+          wave.classList.remove('opacity-40');
+          wave.querySelectorAll('span').forEach(s => s.classList.add('playing-bar'));
+          status.textContent = '正在播放 Playing...';
+        } else if (isPaused) {
+          wave.classList.add('opacity-40');
+          wave.querySelectorAll('span').forEach(s => s.classList.remove('playing-bar'));
+          status.textContent = '已暫停 Paused · 點擊播放繼續';
+        } else {
+          wave.classList.add('opacity-40');
+          wave.querySelectorAll('span').forEach(s => s.classList.remove('playing-bar'));
+          status.textContent = '正常語速 Normal Speed · 點擊播放';
+        }
+      }
+    }
+
+    // Ensure voices are loaded on Chrome/Safari
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    /**
+     * ============================================================================
+     * 2. DIALOGUES & PURE-AUDIO LISTENING QUIZ DATA
+     * ============================================================================
+     */
+    const DIALOGUES = {
+      1: {
+        title: "對話一：放假以前",
+        ttsText: "中明：國安，這次學校放假你有什麼計畫？國安：我還沒打算要做什麼，這次放假沒有上次放得那麼久，只放三天假，我不知道去哪裡比較好。中明：我覺得太魯閣不錯，有山又有河。國安：在哪裡？離台北遠不遠？中明：在花蓮，花蓮在台灣東部，離台北有點兒遠。你可以坐火車去，也可以開車去，差不多四個小時。國安：你去過嗎？中明：我小學六年級的時候去過，我很喜歡那裡。國安：那你打算去哪裡玩？中明：我想去合歡山，報紙上寫這幾天可能會下雪。國安：下雪！我還沒看過雪。合歡山在哪裡？中明：在臺灣的中部，日月潭也在附近。國安：日月潭很有名，我在書上看過，離合歡山近嗎？中明：不遠，我想去玩三天兩夜，先去日月潭，再去合歡山。國安：你記得多照一些相片給我看。",
+        lines: [
+          { speaker: "中明", text: "國安，這次學校放假你有什麼計畫？" },
+          { speaker: "國安", text: "我還沒打算要做什麼，這次放假沒有上次放得那麼久，只放三天假，我不知道去哪裡比較好。" },
+          { speaker: "中明", text: "我覺得太魯閣不錯，有山又有河。" },
+          { speaker: "國安", text: "在哪裡？離台北遠不遠？" },
+          { speaker: "中明", text: "在花蓮，花蓮在台灣東部，離台北有點兒遠。你可以坐火車去，也可以開車去，差不多四個小時。" },
+          { speaker: "國安", text: "你去過嗎？" },
+          { speaker: "中明", text: "我小學六年級的時候去過，我很喜歡那裡。" },
+          { speaker: "國安", text: "那你打算去哪裡玩？" },
+          { speaker: "中明", text: "我想去合歡山，報紙上寫這幾天可能會下雪。" },
+          { speaker: "國安", text: "下雪！我還沒看過雪。合歡山在哪裡？" },
+          { speaker: "中明", text: "在臺灣的中部，日月潭也在附近。" },
+          { speaker: "國安", text: "日月潭很有名，我在書上看過，離合歡山近嗎？" },
+          { speaker: "中明", text: "不遠，我想去玩三天兩夜，先去日月潭，再去合歡山。" },
+          { speaker: "國安", text: "你記得多照一些相片給我看。" }
+        ]
+      },
+      2: {
+        title: "對話二：放假以後",
+        ttsText: "中明：放假的時候，你去太魯閣了嗎？國安：我本來要去那裡，可是因為沒有車票了，所以後來決定去高雄玩。中明：高雄好玩嗎？國安：很好玩。我坐了三個半小時的火車，下了火車就坐捷運去西子灣了，那裡風景很漂亮。中明：你應該搭高鐵去，這樣更快，只需要一個半小時。國安：好，我下次一定要坐高鐵。你呢？這次旅行怎麼樣？中明：我玩得很開心，可是旅館的房間有點兒問題，浴室沒有水。國安：沒有水！那你怎麼洗澡？中明：後來我換了房間，旅館老闆說付一半的錢就好了。國安：合歡山下雪了嗎？冷不冷？中明：下雪了，很冷，風也很大，可是很好玩。你看，這是我照的相片。國安：你笑得好開心，風景真漂亮！",
+        lines: [
+          { speaker: "中明", text: "放假的時候，你去太魯閣了嗎？" },
+          { speaker: "國安", text: "我本來要去那裡，可是因為沒有車票了，所以後來決定去高雄玩。" },
+          { speaker: "中明", text: "高雄好玩嗎？" },
+          { speaker: "國安", text: "很好玩。我坐了三個半小時的火車，下了火車就坐捷運去西子灣了，那裡風景很漂亮。" },
+          { speaker: "中明", text: "你應該搭高鐵去，這樣更快，只需要一個半小時。" },
+          { speaker: "國安", text: "好，我下次一定要坐高鐵。你呢？這次旅行怎麼樣？" },
+          { speaker: "中明", text: "我玩得很開心，可是旅館的房間有點兒問題，浴室沒有水。" },
+          { speaker: "國安", text: "沒有水！那你怎麼洗澡？" },
+          { speaker: "中明", text: "後來我換了房間，旅館老闆說付一半的錢就好了。" },
+          { speaker: "國安", text: "合歡山下雪了嗎？冷不冷？" },
+          { speaker: "中明", text: "下雪了，很冷，風也很大，可是很好玩。你看，這是我照的相片。" },
+          { speaker: "國安", text: "（看照片）你笑得好開心，風景真漂亮！" }
+        ]
+      }
+    };
+
+    const LISTENING_QUESTIONS = [
+      {
+        id: 1,
+        promptKey: "q1_prompt",
+        promptAudioText: "第一題，這次學校放幾天假？",
+        correct: "B",
+        options: [
+          { label: "A", key: "q1_optA", audioText: "兩天" },
+          { label: "B", key: "q1_optB", audioText: "三天" },
+          { label: "C", key: "q1_optC", audioText: "四天" },
+          { label: "D", key: "q1_optD", audioText: "五天" }
+        ]
+      },
+      {
+        id: 2,
+        promptKey: "q2_prompt",
+        promptAudioText: "第二題，中明什麼時候去過太魯閣？",
+        correct: "C",
+        options: [
+          { label: "A", key: "q2_optA", audioText: "小學四年級的時候" },
+          { label: "B", key: "q2_optB", audioText: "小學五年級的時候" },
+          { label: "C", key: "q2_optC", audioText: "小學六年級的時候" },
+          { label: "D", key: "q2_optD", audioText: "中學一年級的時候" }
+        ]
+      },
+      {
+        id: 3,
+        promptKey: "q3_prompt",
+        promptAudioText: "第三題，放假的時候，國安後來去哪裡玩了？",
+        correct: "A",
+        options: [
+          { label: "A", key: "q3_optA", audioText: "高雄西子灣" },
+          { label: "B", key: "q3_optB", audioText: "花蓮太魯閣" },
+          { label: "C", key: "q3_optC", audioText: "台中合歡山" },
+          { label: "D", key: "q3_optD", audioText: "南投日月潭" }
+        ]
+      },
+      {
+        id: 4,
+        promptKey: "q4_prompt",
+        promptAudioText: "第四題，從台北搭高鐵去高雄，需要多少時間？",
+        correct: "B",
+        options: [
+          { label: "A", key: "q4_optA", audioText: "一個小時" },
+          { label: "B", key: "q4_optB", audioText: "一個半小時" },
+          { label: "C", key: "q4_optC", audioText: "三個半小時" },
+          { label: "D", key: "q4_optD", audioText: "四個小時" }
+        ]
+      },
+      {
+        id: 5,
+        promptKey: "q5_prompt",
+        promptAudioText: "第五題，中明住的旅館有什麼問題？",
+        correct: "D",
+        options: [
+          { label: "A", key: "q5_optA", audioText: "房間太小了" },
+          { label: "B", key: "q5_optB", audioText: "離車站太遠了" },
+          { label: "C", key: "q5_optC", audioText: "沒有車票了" },
+          { label: "D", key: "q5_optD", audioText: "浴室沒有水" }
+        ]
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 3. COMPLETE LESSON 16 VOCABULARY BANK (ALL 49 WORDS WITH EXAMPLE SENTENCES)
+     * ============================================================================
+     */
+    const VOCAB_BANK = [
+      // Dialogue 1 Vocabulary
+      { id: "v01", word: "旅行", pinyin: "lǚxíng", pos: "Vi", en: "to travel; to take a trip", ex: "我喜歡去旅行，因為可以認識很多有趣的人。" },
+      { id: "v02", word: "放假", pinyin: "fàngjià", pos: "V-sep", en: "to have a holiday or vacation", ex: "下個月放四天假，我打算帶家人去日本玩。" },
+      { id: "v03", word: "計畫", pinyin: "jìhuà", pos: "N", en: "plan", ex: "他的計畫是畢業以後到美國去工作。" },
+      { id: "v04", word: "這次", pinyin: "zhè cì", pos: "N", en: "this time", ex: "這次學校放假，你有什麼計畫？" },
+      { id: "v05", word: "上次", pinyin: "shàng cì", pos: "N", en: "last time", ex: "上次我們吃牛肉麵，這次也吃牛肉麵吧。" },
+      { id: "v06", word: "下次", pinyin: "xià cì", pos: "N", en: "next time", ex: "好，我下次一定要坐高鐵去高雄。" },
+      { id: "v07", word: "離", pinyin: "lí", pos: "Prep", en: "away from; apart from", ex: "那家新的百貨公司離這裡遠嗎？" },
+      { id: "v08", word: "東", pinyin: "dōng", pos: "N", en: "east", ex: "花蓮在台灣東部，離台北有點兒遠。" },
+      { id: "v09", word: "西", pinyin: "xī", pos: "N", en: "west", ex: "台灣的西邊有中國大陸。" },
+      { id: "v10", word: "南", pinyin: "nán", pos: "N", en: "south", ex: "我看過地圖，從學校到博物館應該往南走。" },
+      { id: "v11", word: "北", pinyin: "běi", pos: "N", en: "north", ex: "台灣從北到南只有三百八十五公里。" },
+      { id: "v12", word: "部", pinyin: "bù", pos: "N", en: "part; section", ex: "放假的時候，很多台灣人喜歡到東部去玩。" },
+      { id: "v13", word: "中部", pinyin: "zhōngbù", pos: "N", en: "central part", ex: "從中部坐車到南部去，差不多要兩個小時。" },
+      { id: "v14", word: "小學", pinyin: "xiǎoxué", pos: "N", en: "elementary school", ex: "我小學六年級的時候去過太魯閣。" },
+      { id: "v15", word: "中學", pinyin: "zhōngxué", pos: "N", en: "high school", ex: "我們從小學到中學都是同班同學。" },
+      { id: "v16", word: "大學", pinyin: "dàxué", pos: "N", en: "university", ex: "我們從小學到大學都是同學，也是很好的朋友。" },
+      { id: "v17", word: "年級", pinyin: "niánjí", pos: "N", en: "grade in school", ex: "我弟弟是小學四年級的學生。" },
+      { id: "v18", word: "報紙", pinyin: "bàozhǐ", pos: "N", en: "newspaper", ex: "爸爸每天早上一起床就看報紙。" },
+      { id: "v19", word: "份", pinyin: "fèn", pos: "M", en: "measure word for newspapers/reports", ex: "我每天早上都買一份報紙。" },
+      { id: "v20", word: "下雪", pinyin: "xiàxuě", pos: "V-sep", en: "to snow", ex: "因為最近常常下雪，所以交通很不方便。" },
+      { id: "v21", word: "雪", pinyin: "xuě", pos: "N", en: "snow", ex: "國安說他還沒看過雪。" },
+      { id: "v22", word: "下雨", pinyin: "xiàyǔ", pos: "V-sep", en: "to rain", ex: "從昨天晚上到現在，已經下了十個小時的雨了。" },
+      { id: "v23", word: "雨", pinyin: "yǔ", pos: "N", en: "rain", ex: "今天下午下了很大的雨。" },
+      { id: "v24", word: "夜", pinyin: "yè", pos: "N", en: "night", ex: "我跟朋友這次去英國玩了八天七夜。" },
+      // Dialogue 2 Vocabulary
+      { id: "v25", word: "本來", pinyin: "běnlái", pos: "Adv", en: "originally; initially", ex: "我今天本來想去看電影，後來下雨就沒去了。" },
+      { id: "v26", word: "原來", pinyin: "yuánlái", pos: "Adv", en: "originally; formerly", ex: "我家原來有三隻狗，後來一隻送朋友了。" },
+      { id: "v27", word: "後來", pinyin: "hòulái", pos: "Adv", en: "later; afterwards", ex: "我本來要去太魯閣，後來決定去高雄玩。" },
+      { id: "v28", word: "搭", pinyin: "dā", pos: "V", en: "to take; to travel by", ex: "聽說高鐵很快，你搭過沒有？" },
+      { id: "v29", word: "更", pinyin: "gèng", pos: "Adv", en: "even more", ex: "今年的表演比去年的更有意思，我覺得你應該來看。" },
+      { id: "v30", word: "浴室", pinyin: "yùshì", pos: "N", en: "bathroom", ex: "旅館的房間有點兒問題，浴室沒有水。" },
+      { id: "v31", word: "廁所", pinyin: "cèsuǒ", pos: "N", en: "toilet; restroom", ex: "捷運站的廁所外面有很多人在排隊。" },
+      { id: "v32", word: "洗澡", pinyin: "xǐzǎo", pos: "V-sep", en: "to take a bath or shower", ex: "哥哥洗澡以後都先喝一瓶牛奶再睡覺。" },
+      { id: "v33", word: "換", pinyin: "huàn", pos: "V", en: "to change", ex: "我想先換衣服再去運動。" },
+      { id: "v34", word: "付", pinyin: "fù", pos: "V", en: "to pay", ex: "你先幫我付，我明天再給你錢。" },
+      { id: "v35", word: "一半", pinyin: "yíbàn", pos: "Det", en: "one half", ex: "為什麼她咖啡喝了一半就不喝了？" },
+      { id: "v36", word: "風", pinyin: "fēng", pos: "N", en: "wind", ex: "晚上的風很舒服，我們一起出去走走吧。" },
+      { id: "v37", word: "笑", pinyin: "xiào", pos: "Vi", en: "to laugh; to smile", ex: "這張照片裡的人都笑得很開心。" },
+      // Reading Vocabulary
+      { id: "v38", word: "邊", pinyin: "biān", pos: "N", en: "side", ex: "左邊的照片比右邊的好看。" },
+      { id: "v39", word: "中國大陸", pinyin: "Zhōngguó Dàlù", pos: "N", en: "Mainland China", ex: "台灣四邊都是海，西邊有中國大陸。" },
+      { id: "v40", word: "菲律賓", pinyin: "Fēilǜbīn", pos: "N", en: "the Philippines", ex: "台灣的南邊有菲律賓，夏天比台灣熱。" },
+      { id: "v41", word: "荷蘭", pinyin: "Hélán", pos: "N", en: "the Netherlands", ex: "台灣不大，比荷蘭小一點兒。" },
+      { id: "v42", word: "公里", pinyin: "gōnglǐ", pos: "M", en: "kilometer", ex: "台灣從北到南有三百八十五公里。" },
+      { id: "v43", word: "公尺", pinyin: "gōngchǐ", pos: "M", en: "meter", ex: "前面一百公尺就有一個捷運站。" },
+      { id: "v44", word: "公分", pinyin: "gōngfēn", pos: "M", en: "centimeter", ex: "我弟弟今年長高了五公分。" },
+      { id: "v45", word: "外國", pinyin: "wàiguó", pos: "N", en: "foreign country", ex: "在外國跟在自己國家的生活一定不太一樣。" },
+      { id: "v46", word: "上學", pinyin: "shàngxué", pos: "V-sep", en: "to go to school", ex: "我每天上學以前，一定先在家吃早飯。" },
+      { id: "v47", word: "夜市", pinyin: "yèshì", pos: "N", en: "night market", ex: "夜市裡有很多有名的食物，又便宜又好吃。" },
+      { id: "v48", word: "食物", pinyin: "shíwù", pos: "N", en: "food", ex: "夏天的時候，食物不能在外面放太久。" },
+      { id: "v49", word: "遊戲", pinyin: "yóuxì", pos: "N", en: "games", ex: "他喜歡玩手機遊戲，差不多每天玩兩個小時。" }
+    ];
+
+    /**
+     * ============================================================================
+     * 4. SIX GRAMMAR POINTS (10 QUESTIONS PER POINT = 60 QUESTIONS TOTAL)
+     * ============================================================================
+     */
+    const GRAMMAR_POINTS = [
+      {
+        id: "g1",
+        shortTitle: "1. A (沒)有 B 這麼/那麼 Vs",
+        pattern: "A (沒)有 B 這麼／那麼 Vs",
+        desc: "表示 A 不像 B 那麼…… (A is not as Vs as B)",
+        questions: [
+          { q: "這次放假______上次放得那麼久。", opts: ["沒有", "不是", "不比", "沒在"], ans: 0, exp: "比較句型「A 沒有 B 這麼/那麼 Vs」，否定用「沒有」。" },
+          { q: "台灣的夏天沒有菲律賓______熱。", opts: ["這麼/那麼", "太", "更", "最"], ans: 0, exp: "「A 沒有 B 這麼/那麼 Vs」中間必須搭配「這麼」或「那麼」。" },
+          { q: "妹妹沒有姊姊______高。", opts: ["那麼", "比", "很", "非常"], ans: 0, exp: "「沒有……那麼＋形容詞」表示程度不如對方。" },
+          { q: "昨天的考試，我沒有中明______緊張。", opts: ["那麼", "太", "真", "更"], ans: 0, exp: "「A 沒有 B 那麼 Vs」表示我不如中明緊張。" },
+          { q: "我覺得燈會______跨年晚會那麼熱鬧。", opts: ["沒有", "不", "沒去", "不會"], ans: 0, exp: "比較兩者的熱鬧程度，否定形式為「沒有」。" },
+          { q: "新家附近的環境______舊家那麼好。", opts: ["沒有", "不是", "不很", "沒在"], ans: 0, exp: "「新家沒有舊家那麼好」表示新家不如舊家。" },
+          { q: "台灣冬天______中國北部那麼冷。", opts: ["沒有", "不", "不是", "沒去"], ans: 0, exp: "短文原句：冬天沒有中國北部那麼冷。" },
+          { q: "我的房間沒有哥哥的房間______大。", opts: ["這麼", "比", "很", "太"], ans: 0, exp: "「沒有……這麼/那麼 Vs」不可再加「很」或「比」。" },
+          { q: "今天風很大，可是______昨天那麼冷。", opts: ["沒有", "不是", "不", "沒"], ans: 0, exp: "句型完整結構為「A 沒有 B 那麼 Vs」。" },
+          { q: "高鐵票______火車票那麼便宜，可是很快。", opts: ["沒有", "不", "不是", "沒買"], ans: 0, exp: "高鐵比較貴，所以「沒有火車票那麼便宜」。" }
+        ]
+      },
+      {
+        id: "g2",
+        shortTitle: "2. V得 (沒)有 B 這麼/那麼 Vs",
+        pattern: "S₁ (VO) V得 (沒)有 S₂ (V得) 這麼／那麼 Vs",
+        desc: "比較動作的程度 (Comparing how an action is performed)",
+        questions: [
+          { q: "我寫書法，寫得______老師那麼好。", opts: ["沒有", "不是", "不比", "沒寫"], ans: 0, exp: "動詞補語比較：「V得沒有 S₂ 那麼 Vs」。" },
+          { q: "妹妹買衣服買得______姊姊那麼多。", opts: ["沒有", "不", "不是", "沒買"], ans: 0, exp: "課本例句：妹妹買衣服買得沒有姊姊那麼多。" },
+          { q: "我們都沒有他介紹______那麼好。", opts: ["得", "的", "地", "了"], ans: 0, exp: "動詞「介紹」後接程度補語，必須用「得」。" },
+          { q: "我照相照得沒有別人______好。", opts: ["那麼", "很", "非常", "太"], ans: 0, exp: "「V得沒有 B 那麼 Vs」固定搭配「這麼/那麼」。" },
+          { q: "妹妹洗手______沒有我洗得這麼乾淨。", opts: ["洗得", "洗了", "洗過", "洗著"], ans: 0, exp: "帶賓語的動詞「洗手」需重複動詞加「得」：洗手洗得……。" },
+          { q: "我打網球______沒有我哥哥那麼好。", opts: ["打得", "打了", "打過", "打的"], ans: 0, exp: "「打網球」為動賓結構，後面重複動詞「打得」。" },
+          { q: "晚上睡覺，我睡得______弟弟那麼久。", opts: ["沒有", "不是", "不", "沒睡"], ans: 0, exp: "表示睡眠時間不如弟弟長，用「睡得沒有弟弟那麼久」。" },
+          { q: "他跑得______我哥哥那麼快。", opts: ["沒有", "不", "不是", "沒跑"], ans: 0, exp: "「跑得沒有……那麼快」表示跑步速度不如哥哥。" },
+          { q: "弟弟說中文，說得______姊姊那麼流利。", opts: ["沒有", "不", "不是", "沒說"], ans: 0, exp: "動作程度比較否定式用「V得沒有……那麼 Vs」。" },
+          { q: "這幾個小孩講話講得______那些大人那麼大聲。", opts: ["沒有", "不", "不是", "沒講"], ans: 0, exp: "課本練習句型：講話講得沒有大人那麼大聲。" }
+        ]
+      },
+      {
+        id: "g3",
+        shortTitle: "3. 距離表達：A 離 B 遠／近",
+        pattern: "A 離 B (Adv) 遠／近",
+        desc: "表達兩地之間的距離 (Expressing distance between two points)",
+        questions: [
+          { q: "花蓮在台灣東部，______台北有點兒遠。", opts: ["離", "從", "在", "到"], ans: 0, exp: "表達 A 與 B 的距離，中間用介詞「離」。" },
+          { q: "日本______台灣真的很近，坐飛機三個小時就到了。", opts: ["離", "跟", "在", "從"], ans: 0, exp: "課本例句：日本離台灣真的很近。" },
+          { q: "日月潭______合歡山不遠，我們可以一起去。", opts: ["離", "到", "往", "在"], ans: 0, exp: "「A 離 B 不遠」表示兩者距離很近。" },
+          { q: "那家新的百貨公司______這裡遠嗎？", opts: ["離", "從", "在", "去"], ans: 0, exp: "生詞例句：那家新的百貨公司離這裡遠嗎？" },
+          { q: "餐廳離電影院______遠，我們坐計程車去吧。", opts: ["有點兒", "一會兒", "一點", "一下"], ans: 0, exp: "形容詞「遠」前面用副詞「有點兒」修飾。" },
+          { q: "火車站離百貨公司______。", opts: ["很近", "很遠了", "近一點", "在旁邊"], ans: 0, exp: "「A 離 B + 副詞(很/不/有點兒) + 遠/近」。" },
+          { q: "我家離學校______，走路五分鐘就到了。", opts: ["很近", "很遠", "太遠", "有點兒遠"], ans: 0, exp: "走路只要五分鐘，所以「離學校很近」。" },
+          { q: "捷運站______我家不遠，交通很方便。", opts: ["離", "從", "往", "到"], ans: 0, exp: "兩地距離句型：捷運站離我家不遠。" },
+          { q: "A：銀行離這裡遠嗎？ B：不遠，______這裡只有兩百公尺。", opts: ["離", "在", "從", "去"], ans: 0, exp: "說明距離多少公尺也可用「離這裡只有兩百公尺」。" },
+          { q: "西子灣______高雄火車站不太遠，搭捷運很快就到了。", opts: ["離", "在", "到", "從"], ans: 0, exp: "西子灣與高雄火車站的距離關係用「離」。" }
+        ]
+      },
+      {
+        id: "g4",
+        shortTitle: "4. 本來／原來……，後來……",
+        pattern: "S 本來／原來 V(O)，後來 V(O) 了",
+        desc: "表示原本的情況後來改變了 (Original situation changed later)",
+        questions: [
+          { q: "我______要去太魯閣，可是沒有車票了，所以後來決定去高雄。", opts: ["本來", "後來", "以後", "剛才"], ans: 0, exp: "表示原本的計畫用「本來」或「原來」。" },
+          { q: "昨天本來天氣很好，______下雨了。", opts: ["後來", "本來", "原來", "以前"], ans: 0, exp: "情況發生轉變，後半句用「後來」。" },
+          { q: "我家______有三隻狗，後來一隻送朋友了。", opts: ["原來", "後來", "以後", "最近"], ans: 0, exp: "課本例句：我家原來有三隻狗，後來一隻送朋友了。" },
+          { q: "他本來沒有汽車，______買車了。", opts: ["後來", "本來", "原來", "先"], ans: 0, exp: "前面是「本來沒有」，後面改變狀態用「後來」。" },
+          { q: "我今天______想去看電影，後來下雨就沒去了。", opts: ["本來", "後來", "然後", "再"], ans: 0, exp: "生詞例句：我今天本來想去看電影，後來下雨就沒去了。" },
+          { q: "浴室本來沒有水，______我換了房間。", opts: ["後來", "本來", "原來", "以前"], ans: 0, exp: "對話二情境：後來我換了房間。" },
+          { q: "這家店______有賣冰淇淋，後來賣得不好就不賣了。", opts: ["本來", "後來", "以後", "才"], ans: 0, exp: "過去原本有的情況用「本來/原來」。" },
+          { q: "我本來打算去機場接媽媽，______她說自己搭捷運。", opts: ["可是後來", "所以本來", "因為原來", "而且先"], ans: 0, exp: "計畫改變常用「可是後來……」。" },
+          { q: "他______不會說中文，後來來台灣學了一年，現在說得很好。", opts: ["原來", "後來", "以後", "剛才"], ans: 0, exp: "描述過去原本的狀態用「原來/本來」。" },
+          { q: "我們本來計畫去花蓮玩三天，______因為颱風，只好在家看電視。", opts: ["後來", "本來", "原來", "先"], ans: 0, exp: "原定計畫因故改變，用「後來」。" }
+        ]
+      },
+      {
+        id: "g5",
+        shortTitle: "5. 比較句：A 比 B 更 Vs",
+        pattern: "A 比 B 更 Vs",
+        desc: "表示 A 比 B 還要更…… (A is even more Vs than B)",
+        questions: [
+          { q: "你應該搭高鐵去，這樣______快，只需要一個半小時。", opts: ["更", "太", "最", "真"], ans: 0, exp: "對話二原句：搭高鐵去，這樣更快。" },
+          { q: "今天的天氣比昨天______冷。", opts: ["更", "很", "非常", "太"], ans: 0, exp: "「比」字句中不可用「很/非常」，可用「更」表示程度加深。" },
+          { q: "我覺得家人比朋友______重要。", opts: ["更", "很", "太", "真"], ans: 0, exp: "課本例句：我覺得家人比朋友更重要。" },
+          { q: "今年的表演比去年的______有意思。", opts: ["更", "很", "非常", "太"], ans: 0, exp: "生詞例句：今年的表演比去年的更有意思。" },
+          { q: "新同學比他______聰明。", opts: ["更", "很", "最", "太"], ans: 0, exp: "課本例句：上禮拜來的新同學比他更聰明。" },
+          { q: "我哥哥的成績比我______好。", opts: ["更", "很", "非常", "太"], ans: 0, exp: "課本例句：我哥哥的成績比我更好。" },
+          { q: "前天和昨天都很熱，可是今天比昨天______熱。", opts: ["更", "很", "太", "真"], ans: 0, exp: "兩者都熱，但今天程度更高，用「更熱」。" },
+          { q: "坐火車很快，可是搭高鐵比坐火車______快。", opts: ["更", "很", "非常", "最"], ans: 0, exp: "「A 比 B 更 Vs」表示高鐵速度更勝一籌。" },
+          { q: "台北的捷運很方便，開車沒有搭捷運那麼方便，搭捷運______方便。", opts: ["更", "很", "太", "真"], ans: 0, exp: "承接前文比較，用「更方便」。" },
+          { q: "小籠包很好吃，可是我覺得牛肉麵比小籠包______好吃。", opts: ["更", "很", "非常", "太"], ans: 0, exp: "「比」字句加強語氣必須用「更」或「還要」。" }
+        ]
+      },
+      {
+        id: "g6",
+        shortTitle: "6. 動作先後：S V₁了 O₁，就 V₂ O₂",
+        pattern: "S V₁了 O₁，(S) 就 V₂ O₂ (了)",
+        desc: "第一個動作完成後，緊接著做第二個動作 (As soon as V1, then V2)",
+        questions: [
+          { q: "我下了火車，______坐捷運去西子灣了。", opts: ["就", "才", "也", "更"], ans: 0, exp: "對話二原句：下了火車就坐捷運去西子灣了。" },
+          { q: "昨天晚上我洗了澡，______睡覺了。", opts: ["就", "才", "再", "還"], ans: 0, exp: "課本例句：昨天晚上我洗了澡，就睡覺了。" },
+          { q: "媽媽每天到了家，______去準備晚飯。", opts: ["就", "了", "才", "更"], ans: 0, exp: "習慣性動作：「V₁了O₁，就V₂O₂」（句尾不加「了」）。" },
+          { q: "他下個月放了假，______要去旅行。", opts: ["就", "才", "已經", "剛"], ans: 0, exp: "未來將發生的動作：「V₁了O₁，就要V₂O₂」。" },
+          { q: "昨天我下了課，______跟朋友練習說中文了。", opts: ["就", "才", "再", "都"], ans: 0, exp: "過去發生的連續動作，第二分句用「就……了」。" },
+          { q: "剛才老闆接了電話，______給他寄電子郵件了。", opts: ["就", "才", "也", "還"], ans: 0, exp: "課本練習原句：剛才老闆接了電話，就給他寄電子郵件了。" },
+          { q: "他明年畢了業，______要去參觀朋友的工廠。", opts: ["就", "才", "已經", "正在"], ans: 0, exp: "課本練習原句：他明年畢了業，就要去參觀朋友的工廠。" },
+          { q: "爸爸每天早上一起床，______看報紙。", opts: ["就", "了", "才", "更"], ans: 0, exp: "「一……就……」與「V了……就……」皆表示緊接著發生。" },
+          { q: "我每天到了教室，______開始複習生詞。", opts: ["就", "了", "才", "還"], ans: 0, exp: "每天的習慣動作：到了教室，就開始複習。" },
+          { q: "我們明天吃了早飯，______出發去日月潭。", opts: ["就", "了", "才", "已經"], ans: 0, exp: "明天吃完早飯緊接著出發，用「就」。" }
+        ]
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 5. READING PASSAGE & FUN ACTIVITIES DATA
+     * ============================================================================
+     */
+    const READING_PARAGRAPHS = [
+      {
+        zh: "台灣四邊都是海，西邊有中國大陸、南邊有菲律賓；夏天沒有菲律賓那麼熱，冬天沒有中國北部那麼冷。台灣不大，比荷蘭小一點兒，從北到南只有三百八十五公里，但是有山、有海，風景漂亮的地方很多，而且交通很方便，從山上到海邊不需要太多時間，有的外國人覺得這樣很有意思。",
+        py: "Táiwān sì biān dōu shì hǎi, xī biān yǒu Zhōngguó Dàlù, nán biān yǒu Fēilǜbīn; xiàtiān méiyǒu Fēilǜbīn nàme rè, dōngtiān méiyǒu Zhōngguó běibù nàme lěng. Táiwān bú dà, bǐ Hélán xiǎo yìdiǎnr, cóng běi dào nán zhǐyǒu sānbǎi bāshíwǔ gōnglǐ, dànshì yǒu shān, yǒu hǎi, fēngjǐng piàoliàng de dìfāng hěn duō, érqiě jiāotōng hěn fāngbiàn, cóng shān shàng dào hǎibiān bù xūyào tài duō shíjiān, yǒude wàiguórén juéde zhèyàng hěn yǒuyìsi.",
+        en: "Taiwan is surrounded by the ocean on all four sides, with Mainland China to the west and the Philippines to the south. Summer is not as hot as in the Philippines, and winter is not as cold as northern China. Taiwan is not big—slightly smaller than the Netherlands, only 385 km from north to south—but it has mountains and sea, many scenic places, and very convenient transportation. Going from the mountains to the coast doesn't take much time, which some foreigners find very interesting."
+      },
+      {
+        zh: "台灣最有名的城市是台北，台北的捷運又方便又乾淨，搭捷運上班、上學的人很多，來旅行的人也很喜歡搭台北的捷運。",
+        py: "Táiwān zuì yǒumíng de chéngshì shì Táiběi, Táiběi de jiéyùn yòu fāngbiàn yòu gānjìng, dā jiéyùn shàngbān, shàngxué de rén hěn duō, lái lǚxíng de rén yě hěn xǐhuān dā Táiběi de jiéyùn.",
+        en: "The most famous city in Taiwan is Taipei. The Taipei Metro (MRT) is both convenient and clean. Many people take the MRT to work and school, and tourists also love riding it."
+      },
+      {
+        zh: "每年有很多外國人到台灣來旅行，他們喜歡去夜市，因為那裡的食物跟飲料非常多，也很熱鬧，還可以玩很多好玩的遊戲。最有名的食物是小籠包、牛肉麵跟珍珠奶茶，台灣人喜歡，很多外國人也很喜歡。",
+        py: "Měinián yǒu hěn duō wàiguórén dào Táiwān lái lǚxíng, tāmen xǐhuān qù yèshì, yīnwèi nàlǐ de shíwù gēn yǐnliào fēicháng duō, yě hěn rènào, hái kěyǐ wán hěn duō hǎowán de yóuxì. Zuì yǒumíng de shíwù shì xiǎolóngbāo, niúròumiàn gēn zhēnzhū nǎichá, Táiwānrén xǐhuān, hěn duō wàiguórén yě hěn xǐhuān.",
+        en: "Every year many foreigners travel to Taiwan. They love going to night markets because there is a huge variety of food and drinks, it's very lively, and you can play fun games. The most famous foods are xiaolongbao (soup dumplings), beef noodles, and bubble milk tea—loved by both Taiwanese people and foreigners."
+      }
+    ];
+
+    const READING_TF_CARDS = [
+      { id: 1, statement: "台灣的夏天比菲律賓更熱。", isTrue: false, note: "錯！短文說：夏天「沒有」菲律賓那麼熱。" },
+      { id: 2, statement: "台灣比荷蘭大一點兒。", isTrue: false, note: "錯！短文說：台灣「比荷蘭小一點兒」。" },
+      { id: 3, statement: "在台北，很多學生跟上班族搭捷運。", isTrue: true, note: "對！台北的捷運又方便又乾淨。" },
+      { id: 4, statement: "夜市裡有名的小吃有小籠包、牛肉麵和珍珠奶茶。", isTrue: true, note: "對！台灣人跟外國人都很喜歡。" }
+    ];
+
+    const READING_PUZZLES = [
+      {
+        hint: "提示：Taipei's MRT is both convenient and clean.",
+        tiles: ["台北的捷運", "又方便", "又乾淨", "。"],
+        answer: "台北的捷運又方便又乾淨。"
+      },
+      {
+        hint: "提示：Going from the mountains to the seaside doesn't take too much time.",
+        tiles: ["從山上", "到海邊", "不需要", "太多時間", "。"],
+        answer: "從山上到海邊不需要太多時間。"
+      },
+      {
+        hint: "提示：From north to south, Taiwan is only 385 kilometers.",
+        tiles: ["台灣", "從北到南", "只有", "三百八十五公里", "。"],
+        answer: "台灣從北到南只有三百八十五公里。"
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 8. MODULE 2 LOGIC: VOCABULARY DRILLS (FLIP CARDS + CHOICE + TYPE)
+     * ============================================================================
+     */
+    let vocabMode = 'flip'; // 'flip' | 'choice' | 'type'
+    let shuffledVocab = [];
+    let vocabIndex = 0;
+    let vocabStreak = 0;
+    let vocabAnswered = false;
+    let isCardFlipped = false;
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function resetAndShuffleVocab() {
+      stopAllAudio();
+      shuffledVocab = shuffleArray(VOCAB_BANK);
+      vocabIndex = 0;
+      vocabStreak = 0;
+      vocabAnswered = false;
+      isCardFlipped = false;
+      document.getElementById('vocab-streak').textContent = '0';
+      renderVocabQuestion();
+    }
+
+    function setVocabMode(mode) {
+      vocabMode = mode;
+      const modes = ['flip', 'choice', 'type'];
+      modes.forEach(m => {
+        const btn = document.getElementById(`vmode-${m}`);
+        if (m === mode) {
+          btn.className = "px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#0F766E] text-white shadow-sm transition";
+        } else {
+          btn.className = "px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition";
+        }
+      });
+
+      const flipArea = document.getElementById('vocab-flip-area');
+      const quizCard = document.getElementById('vocab-card');
+      const streakBadge = document.getElementById('vocab-streak-badge');
+
+      if (mode === 'flip') {
+        flipArea.classList.remove('hidden');
+        quizCard.classList.add('hidden');
+        streakBadge.classList.add('hidden');
+      } else {
+        flipArea.classList.add('hidden');
+        quizCard.classList.remove('hidden');
+        streakBadge.classList.remove('hidden');
+      }
+
+      resetAndShuffleVocab();
+    }
+
+    function renderVocabQuestion() {
+      const current = shuffledVocab[vocabIndex];
+      vocabAnswered = false;
+      isCardFlipped = false;
+
+      document.getElementById('vocab-progress').textContent = `${vocabIndex + 1} / ${shuffledVocab.length}`;
+
+      if (vocabMode === 'flip') {
+        const inner = document.getElementById('flip-card-inner');
+        inner.classList.remove('rotate-y-180');
+        document.getElementById('flip-front-word').textContent = current.word;
+        document.getElementById('flip-back-word').textContent = current.word;
+        document.getElementById('flip-back-pos').textContent = current.pos;
+        document.getElementById('flip-back-pinyin').textContent = current.pinyin;
+        document.getElementById('flip-back-en').textContent = current.en;
+        document.getElementById('flip-back-ex').textContent = current.ex;
+        return;
+      }
+
+      document.getElementById('vocab-english').textContent = current.en;
+      document.getElementById('vocab-pos').textContent = current.pos;
+      document.getElementById('vocab-pinyin').textContent = current.pinyin;
+      document.getElementById('vocab-pinyin').classList.add('hidden');
+      document.getElementById('vocab-pinyin-btn').classList.remove('hidden');
+
+      const fb = document.getElementById('vocab-feedback');
+      fb.classList.add('hidden');
+      document.getElementById('vocab-next-wrap').classList.add('hidden');
+
+      const choiceArea = document.getElementById('vocab-choice-area');
+      const typeArea = document.getElementById('vocab-type-area');
+
+      if (vocabMode === 'choice') {
+        choiceArea.classList.remove('hidden');
+        typeArea.classList.add('hidden');
+
+        // Pick 3 random distractors + 1 correct answer
+        const distractors = shuffleArray(VOCAB_BANK.filter(v => v.id !== current.id)).slice(0, 3);
+        const options = shuffleArray([current, ...distractors]);
+
+        choiceArea.innerHTML = options.map(opt => `
+          <button onclick="handleVocabChoice('${opt.word}')" 
+            class="vocab-opt-btn py-4 px-3 rounded-2xl border-2 border-stone-200 bg-[#FAF8F5] hover:border-[#0F766E] hover:bg-teal-50/50 text-xl sm:text-2xl font-bold text-slate-800 transition active:scale-95">
+            ${opt.word}
+          </button>
+        `).join('');
+      } else {
+        choiceArea.classList.add('hidden');
+        typeArea.classList.remove('hidden');
+        const input = document.getElementById('vocab-type-input');
+        input.value = '';
+        input.disabled = false;
+        setTimeout(() => input.focus(), 50);
+      }
+    }
+
+    function toggleFlipCard() {
+      isCardFlipped = !isCardFlipped;
+      const inner = document.getElementById('flip-card-inner');
+      if (isCardFlipped) {
+        inner.classList.add('rotate-y-180');
+      } else {
+        inner.classList.remove('rotate-y-180');
+      }
+    }
+
+    function nextFlipCard() {
+      vocabIndex = (vocabIndex + 1) % shuffledVocab.length;
+      renderVocabQuestion();
+    }
+
+    function prevFlipCard() {
+      vocabIndex = (vocabIndex - 1 + shuffledVocab.length) % shuffledVocab.length;
+      renderVocabQuestion();
+    }
+
+    function playCurrentVocabAudio() {
+      const current = shuffledVocab[vocabIndex];
+      playAudio(current.id, current.word, 1.0);
+    }
+
+    function playCurrentVocabExampleAudio() {
+      const current = shuffledVocab[vocabIndex];
+      speakWithWebSpeech(current.ex, 1.0);
+    }
+
+    function toggleVocabPinyin() {
+      document.getElementById('vocab-pinyin').classList.remove('hidden');
+      document.getElementById('vocab-pinyin-btn').classList.add('hidden');
+    }
+
+    function handleVocabChoice(selectedWord) {
+      if (vocabAnswered) return;
+      vocabAnswered = true;
+      const current = shuffledVocab[vocabIndex];
+      const isCorrect = selectedWord === current.word;
+
+      // Play pronunciation on answer
+      playAudio(current.id, current.word, 1.0);
+
+      document.querySelectorAll('.vocab-opt-btn').forEach(btn => {
+        const text = btn.textContent.trim();
+        btn.disabled = true;
+        if (text === current.word) {
+          btn.className = "vocab-opt-btn py-4 px-3 rounded-2xl border-2 border-emerald-500 bg-emerald-100 text-xl sm:text-2xl font-bold text-emerald-900";
+        } else if (text === selectedWord && !isCorrect) {
+          btn.className = "vocab-opt-btn py-4 px-3 rounded-2xl border-2 border-rose-500 bg-rose-100 text-xl sm:text-2xl font-bold text-rose-900";
+        }
+      });
+
+      showVocabFeedback(isCorrect, current);
+    }
+
+    function checkVocabTyping() {
+      if (vocabAnswered) return;
+      const input = document.getElementById('vocab-type-input');
+      const val = input.value.trim();
+      if (!val) return;
+
+      vocabAnswered = true;
+      input.disabled = true;
+      const current = shuffledVocab[vocabIndex];
+      const isCorrect = val === current.word;
+
+      playAudio(current.id, current.word, 1.0);
+      showVocabFeedback(isCorrect, current);
+    }
+
+    function skipOrRevealVocabTyping() {
+      if (vocabAnswered) return;
+      vocabAnswered = true;
+      const input = document.getElementById('vocab-type-input');
+      input.disabled = true;
+      const current = shuffledVocab[vocabIndex];
+      playAudio(current.id, current.word, 1.0);
+      showVocabFeedback(false, current);
+    }
+
+    function showVocabFeedback(isCorrect, current) {
+      const fb = document.getElementById('vocab-feedback');
+      fb.classList.remove('hidden');
+
+      if (isCorrect) {
+        vocabStreak++;
+        const rewardFood = awardPetFood(1);
+        fb.className = "rounded-2xl p-4 text-sm font-semibold max-w-md mx-auto bg-emerald-50 text-emerald-800 border border-emerald-200";
+        fb.innerHTML = `🎉 太棒了！答對了：<strong class="text-lg">${current.word}</strong> (${current.pinyin})<br><span class="text-xs text-[#0F766E]">🎁 獲得 1 個${rewardFood.name} ${rewardFood.icon}！</span>`;
+      } else {
+        vocabStreak = 0;
+        fb.className = "rounded-2xl p-4 text-sm font-semibold max-w-md mx-auto bg-rose-50 text-rose-800 border border-rose-200";
+        fb.innerHTML = `💡 正確生詞是：<strong class="text-lg">${current.word}</strong> (${current.pinyin})`;
+      }
+
+      document.getElementById('vocab-streak').textContent = vocabStreak;
+      const nextWrap = document.getElementById('vocab-next-wrap');
+      nextWrap.classList.remove('hidden');
+
+      const nextBtn = nextWrap.querySelector('button');
+      if (vocabIndex >= shuffledVocab.length - 1) {
+        nextBtn.textContent = "🎊 完成全部49個生詞！再練一次";
+      } else {
+        nextBtn.textContent = "下一題 Next →";
+      }
+    }
+
+    function nextVocabQuestion() {
+      if (vocabIndex >= shuffledVocab.length - 1) {
+        resetAndShuffleVocab();
+      } else {
+        vocabIndex++;
+        renderVocabQuestion();
+      }
+    }
+
+    // Allow Enter key in typing mode
+    document.addEventListener('DOMContentLoaded', () => {
+      const typeInput = document.getElementById('vocab-type-input');
+      if (typeInput) {
+        typeInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            if (!vocabAnswered) checkVocabTyping();
+            else nextVocabQuestion();
+          }
+        });
+      }
+    });
+
+    /**
+     * ============================================================================
+     * 6. MAIN TAB NAVIGATION LOGIC
+     * ============================================================================
+     */
+    function switchTab(tabName) {
+      stopAllAudio();
+      const tabs = ['pet', 'comic', 'listening', 'vocab', 'grammar', 'reading', 'games'];
+      tabs.forEach(t => {
+        const panel = document.getElementById(`panel-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tabName) {
+          panel.classList.remove('hidden');
+          btn.className = "nav-pill py-2 px-0.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all bg-[#0F766E] text-white shadow-sm";
+        } else {
+          panel.classList.add('hidden');
+          btn.className = "nav-pill py-2 px-0.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all text-slate-600 hover:text-slate-900";
+        }
+      });
+
+      if (tabName === 'pet') {
+        renderPetHome();
+      }
+      if (tabName === 'comic') {
+        renderComicPage();
+      }
+      if (tabName === 'games') {
+        startBingoAimLoop();
+      } else {
+        stopBingoAimLoop();
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 6B. MODULE 0B LOGIC: COMIC READER (計畫外的台灣驚喜假期 5頁漫畫)
+     * ============================================================================
+     */
+    const COMIC_PAGES = [
+      {
+        page: 1,
+        src: "1.jpg",
+        fileName: "1.jpg",
+        tts: "中明：國安，這次學校放假你有什麼計畫？國安：我還沒打算要做什麼，這次放假沒有上次放得那麼久，只放三天假，我不知道去哪裡比較好。中明：我覺得太魯閣不錯，有山又有河。國安：在哪裡？離台北遠不遠？中明：在花蓮，花蓮在台灣東部，離台北有點兒遠。你可以坐火車去，也可以開車去，差不多四個小時。國安：你去過嗎？中明：我小學六年級的時候去過，我很喜歡那裡。"
+      },
+      {
+        page: 2,
+        src: "2.jpg",
+        fileName: "2.jpg",
+        tts: "國安：那你打算去哪裡玩？中明：我想去合歡山，報紙上寫這幾天可能會下雪。國安：下雪！我還沒看過雪。合歡山在哪裡？中明：在臺灣的中部，日月潭也在附近。國安：日月潭很有名，我在書上看過，離合歡山近嗎？中明：不遠，我想去玩三天兩夜，先去日月潭，再去合歡山。國安：你記得多照一些相片給我看。"
+      },
+      {
+        page: 3,
+        src: "3.jpg",
+        fileName: "3.jpg",
+        tts: "中明：放假的時候，你去太魯閣了嗎？國安：我本來要去那裡，可是因為沒有車票了，所以後來決定去高雄玩。中明：高雄好玩嗎？國安：很好玩。我坐了三個半小時的火車，下了火車就坐捷運去西子灣了，那裡風景很漂亮。中明：你應該搭高鐵去，這樣更快，只需要一個半小時。國安：好，我下次一定要坐高鐵。你呢？這次旅行怎麼樣？"
+      },
+      {
+        page: 4,
+        src: "4.jpg",
+        fileName: "4.jpg",
+        tts: "中明：我玩得很開心，可是旅館的房間有點兒問題，浴室沒有水。國安：沒有水！那你怎麼洗澡？中明：後來我換了房間，旅館老闆說付一半的錢就好了。"
+      },
+      {
+        page: 5,
+        src: "5.jpg",
+        fileName: "5.jpg",
+        tts: "國安：合歡山下雪了嗎？冷不冷？中明：下雪了，很冷，風也很大，可是很好玩。你看，這是我照的相片。國安：你笑得好開心，風景真漂亮！"
+      }
+    ];
+
+    let currentComicIdx = 0;
+
+    function renderComicPage() {
+      const item = COMIC_PAGES[currentComicIdx];
+      const img = document.getElementById('comic-page-img');
+      const fallback = document.getElementById('comic-img-fallback');
+      if (!img) return;
+
+      document.getElementById('comic-page-badge').textContent = `第 ${item.page} / ${COMIC_PAGES.length} 頁`;
+      document.getElementById('comic-prev-btn').disabled = currentComicIdx === 0;
+      document.getElementById('comic-next-btn').disabled = currentComicIdx === COMIC_PAGES.length - 1;
+
+      // Update dots
+      const dots = document.getElementById('comic-page-dots').children;
+      for (let i = 0; i < dots.length; i++) {
+        dots[i].className = i === currentComicIdx
+          ? "w-8 h-8 rounded-full text-xs font-bold bg-[#0F766E] text-white shadow-sm transition"
+          : "w-8 h-8 rounded-full text-xs font-bold bg-stone-100 text-slate-600 hover:bg-stone-200 transition";
+      }
+
+      // Reset image & fallback visibility
+      img.classList.remove('hidden');
+      fallback.classList.add('hidden');
+      img.alt = `計畫外的台灣驚喜假期 第${item.page}頁`;
+      img.src = item.src;
+    }
+
+    function handleComicImgError(imgEl) {
+      const item = COMIC_PAGES[currentComicIdx];
+      imgEl.classList.add('hidden');
+      const fallback = document.getElementById('comic-img-fallback');
+      if (!fallback) return;
+      fallback.classList.remove('hidden');
+      const titleEl = document.getElementById('comic-fallback-title');
+      if (titleEl) titleEl.textContent = `第 ${item.page} 頁漫畫圖片位置`;
+      const codeEl = fallback.querySelector('code');
+      if (codeEl) codeEl.textContent = item.fileName;
+      const scriptEl = document.getElementById('comic-fallback-script');
+      if (scriptEl) scriptEl.textContent = item.tts;
+    }
+    window.handleComicImgError = handleComicImgError;
+
+    function changeComicPage(delta) {
+      const nextIdx = currentComicIdx + delta;
+      if (nextIdx < 0 || nextIdx >= COMIC_PAGES.length) return;
+      stopAllAudio();
+      currentComicIdx = nextIdx;
+      renderComicPage();
+    }
+
+    function goToComicPage(idx) {
+      stopAllAudio();
+      currentComicIdx = idx;
+      renderComicPage();
+    }
+
+    function playCurrentComicPageAudio() {
+      const item = COMIC_PAGES[currentComicIdx];
+      playAudio(`comic_page${item.page}`, item.tts, 1.0);
+    }
+
+    /**
+     * ============================================================================
+     * 7. MODULE 1 LOGIC: DIALOGUE PLAYER & PURE-AUDIO LISTENING QUIZ
+     * ============================================================================
+     */
+    let currentDialogueId = 1;
+    let isScriptVisible = false;
+    let listeningSelections = {};
+    let listeningSubmitted = false;
+
+    function selectDialogue(id) {
+      stopAllAudio();
+      currentDialogueId = id;
+      document.getElementById('dlg-title').textContent = DIALOGUES[id].title;
+
+      const btn1 = document.getElementById('dlg-btn-1');
+      const btn2 = document.getElementById('dlg-btn-2');
+      if (id === 1) {
+        btn1.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-[#0F766E] shadow-sm transition";
+        btn2.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition";
+      } else {
+        btn2.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-[#0F766E] shadow-sm transition";
+        btn1.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition";
+      }
+      renderDialogueScript();
+    }
+
+    function toggleDialogueScript() {
+      isScriptVisible = !isScriptVisible;
+      const box = document.getElementById('dlg-script-box');
+      const btn = document.getElementById('toggle-script-btn');
+      if (isScriptVisible) {
+        box.classList.remove('hidden');
+        btn.textContent = "隱藏課文文字 Hide Text";
+      } else {
+        box.classList.add('hidden');
+        btn.textContent = "顯示課文文字 Show Text";
+      }
+    }
+
+    function renderDialogueScript() {
+      const box = document.getElementById('dlg-script-box');
+      const dlg = DIALOGUES[currentDialogueId];
+      if (!box || !dlg) return;
+      box.innerHTML = dlg.lines.map(line => `
+        <p><strong class="text-[#0F766E]">${line.speaker}：</strong>${line.text}</p>
+      `).join('');
+    }
+
+    function playCurrentDialogue() {
+      const key = `dialogue${currentDialogueId}`;
+      playAudio(key, DIALOGUES[currentDialogueId].ttsText, 1.0);
+    }
+
+    function pauseCurrentDialogue() {
+      pauseAudio();
+    }
+
+    function replayCurrentDialogue() {
+      stopAllAudio();
+      playCurrentDialogue();
+    }
+
+    // Render Pure-Audio Listening Quiz (Zero text for questions and options!)
+    function renderListeningQuiz() {
+      const container = document.getElementById('listening-quiz-container');
+      container.innerHTML = LISTENING_QUESTIONS.map((item, idx) => {
+        const selected = listeningSelections[item.id];
+        let cardBorder = "border-stone-200/80";
+        if (listeningSubmitted) {
+          cardBorder = selected === item.correct ? "border-emerald-400 bg-emerald-50/30" : "border-rose-400 bg-rose-50/30";
+        }
+
+        return `
+          <div class="p-4 sm:p-5 rounded-2xl border-2 ${cardBorder} bg-[#FAF8F5]/60 transition">
+            <div class="flex items-center justify-between gap-3 mb-3.5">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-full bg-slate-800 text-white text-xs font-bold flex items-center justify-center">${idx + 1}</span>
+                <button onclick="playAudio('${item.promptKey}', '${item.promptAudioText}', 1.0)" 
+                  class="px-4 py-2 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-sm active:scale-95 transition">
+                  <span>🔊 聽問題 Listen Q${idx + 1}</span>
+                </button>
+              </div>
+              ${listeningSubmitted ? `
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full ${selected === item.correct ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                  ${selected === item.correct ? '✓ 答對了' : `✗ 正確答案: ${item.correct}`}
+                </span>
+              ` : ''}
+            </div>
+
+            <!-- 4 Pure-Audio Options (A, B, C, D) -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              ${item.options.map(opt => {
+                const isSelected = selected === opt.label;
+                let optStyle = "bg-white border-stone-200 hover:border-teal-400";
+                if (isSelected) {
+                  optStyle = "bg-teal-50 border-[#0F766E] ring-2 ring-teal-500/20";
+                }
+                if (listeningSubmitted) {
+                  if (opt.label === item.correct) {
+                    optStyle = "bg-emerald-100 border-emerald-500";
+                  } else if (isSelected && opt.label !== item.correct) {
+                    optStyle = "bg-rose-100 border-rose-500";
+                  }
+                }
+
+                return `
+                  <div onclick="selectListeningOption(${item.id}, '${opt.label}')" 
+                    class="cursor-pointer rounded-xl border-2 p-3 flex flex-col items-center justify-center gap-2 transition ${optStyle}">
+                    <div class="flex items-center gap-2">
+                      <span class="w-6 h-6 rounded-full ${isSelected ? 'bg-[#0F766E] text-white' : 'bg-stone-200 text-slate-700'} text-xs font-bold flex items-center justify-center">
+                        ${opt.label}
+                      </span>
+                    </div>
+                    <button type="button" onclick="event.stopPropagation(); playAudio('${opt.key}', '${opt.audioText}', 1.0)"
+                      class="w-full py-1.5 px-2 rounded-lg bg-stone-100 hover:bg-teal-100 text-slate-700 hover:text-[#0F766E] text-xs font-semibold flex items-center justify-center gap-1 transition">
+                      <span>🔊 聽選項</span>
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectListeningOption(qId, optLabel) {
+      if (listeningSubmitted) return;
+      listeningSelections[qId] = optLabel;
+      renderListeningQuiz();
+    }
+
+    function checkListeningQuiz() {
+      const answeredCount = Object.keys(listeningSelections).length;
+      const fb = document.getElementById('listening-feedback');
+      if (answeredCount < LISTENING_QUESTIONS.length) {
+        fb.textContent = `⚠️ 還有 ${LISTENING_QUESTIONS.length - answeredCount} 題還沒選喔！`;
+        fb.className = "text-sm font-semibold text-amber-600";
+        return;
+      }
+      listeningSubmitted = true;
+      let score = 0;
+      LISTENING_QUESTIONS.forEach(q => {
+        if (listeningSelections[q.id] === q.correct) score++;
+      });
+      if (score > 0) {
+        awardPetFood(score);
+      }
+      fb.textContent = `🎉 得分：${score} / ${LISTENING_QUESTIONS.length} 題！${score > 0 ? `（獲得 ${score} 個台灣美食給小寵物！）` : ''}`;
+      fb.className = "text-base font-bold text-[#0F766E]";
+      renderListeningQuiz();
+    }
+
+    function resetListeningQuiz() {
+      stopAllAudio();
+      listeningSelections = {};
+      listeningSubmitted = false;
+      document.getElementById('listening-feedback').textContent = "";
+      renderListeningQuiz();
+    }
+
+    /**
+     * ============================================================================
+     * 9. MODULE 3 LOGIC: ADAPTIVE GRAMMAR (10 QUESTIONS POOL, 2 AT A TIME)
+     * ============================================================================
+     */
+    let activeGrammarIdx = 0;
+    // Track per grammar point: { poolIndices: [...], cursor: 0, masteredCount: 0 }
+    let grammarState = {};
+    let currentBatchIndices = [];
+    let currentBatchAnswers = {};
+    let batchSubmitted = false;
+
+    function initGrammarState() {
+      GRAMMAR_POINTS.forEach((gp, idx) => {
+        grammarState[idx] = {
+          pool: shuffleArray([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]),
+          cursor: 0,
+          mastered: 0
+        };
+      });
+    }
+
+    function renderGrammarTabs() {
+      const tabsContainer = document.getElementById('grammar-tabs');
+      tabsContainer.innerHTML = GRAMMAR_POINTS.map((gp, idx) => {
+        const isActive = idx === activeGrammarIdx;
+        const st = grammarState[idx];
+        return `
+          <button onclick="selectGrammarPoint(${idx})" 
+            class="text-left px-3.5 py-2.5 rounded-2xl border text-xs sm:text-sm font-semibold flex items-center justify-between transition ${
+              isActive 
+                ? 'bg-[#0F766E] text-white border-[#0F766E] shadow-sm' 
+                : 'bg-[#FAF8F5] text-slate-700 border-stone-200 hover:border-teal-300'
+            }">
+            <span>${gp.shortTitle}</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full ${isActive ? 'bg-teal-800 text-teal-100' : 'bg-stone-200 text-slate-600'}">
+              ${st.mastered}/10
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectGrammarPoint(idx) {
+      activeGrammarIdx = idx;
+      loadTwoQuestionsForActiveGrammar();
+    }
+
+    function resetCurrentGrammar() {
+      grammarState[activeGrammarIdx] = {
+        pool: shuffleArray([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]),
+        cursor: 0,
+        mastered: 0
+      };
+      loadTwoQuestionsForActiveGrammar();
+    }
+
+    function loadTwoQuestionsForActiveGrammar() {
+      const gp = GRAMMAR_POINTS[activeGrammarIdx];
+      const st = grammarState[activeGrammarIdx];
+
+      document.getElementById('grammar-pattern-title').textContent = gp.pattern;
+      document.getElementById('grammar-pattern-desc').textContent = gp.desc;
+      document.getElementById('grammar-mastery-badge').textContent = `已通過: ${st.mastered} / 10 題`;
+
+      // Pick 2 questions starting from cursor (wrap around with reshuffle if needed)
+      if (st.cursor + 2 > st.pool.length) {
+        st.pool = shuffleArray([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+        st.cursor = 0;
+      }
+      currentBatchIndices = [st.pool[st.cursor], st.pool[st.cursor + 1]];
+      currentBatchAnswers = {};
+      batchSubmitted = false;
+
+      document.getElementById('grammar-batch-feedback').textContent = "";
+      document.getElementById('grammar-submit-btn').classList.remove('hidden');
+      document.getElementById('grammar-next-batch-btn').classList.add('hidden');
+
+      renderGrammarTabs();
+      renderTwoGrammarQuestions();
+    }
+
+    function renderTwoGrammarQuestions() {
+      const container = document.getElementById('grammar-two-questions');
+      if (!container) return;
+      const gp = GRAMMAR_POINTS[activeGrammarIdx];
+
+      container.innerHTML = currentBatchIndices.map((qIdx, slot) => {
+        const item = gp.questions[qIdx];
+        const chosen = currentBatchAnswers[slot];
+        const isCorrect = chosen === item.ans;
+
+        return `
+          <div class="p-4 sm:p-5 rounded-2xl border-2 ${
+            batchSubmitted
+              ? (isCorrect ? 'border-emerald-400 bg-emerald-50/30' : 'border-rose-400 bg-rose-50/30')
+              : 'border-stone-200/80 bg-[#FAF8F5]/70'
+          } space-y-3">
+            <p class="text-sm sm:text-base font-bold text-slate-800">
+              <span class="inline-block w-6 h-6 rounded-full bg-slate-800 text-white text-xs text-center leading-6 mr-2">${slot + 1}</span>
+              ${item.q}
+            </p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              ${item.opts.map((opt, oIdx) => {
+                let btnStyle = "bg-white border-stone-200 text-slate-700 hover:border-teal-400";
+                if (chosen === oIdx) {
+                  btnStyle = "bg-teal-50 border-[#0F766E] text-[#0F766E] ring-2 ring-teal-500/20";
+                }
+                if (batchSubmitted) {
+                  if (oIdx === item.ans) {
+                    btnStyle = "bg-emerald-100 border-emerald-500 text-emerald-900 font-bold";
+                  } else if (chosen === oIdx && oIdx !== item.ans) {
+                    btnStyle = "bg-rose-100 border-rose-500 text-rose-900";
+                  }
+                }
+                return `
+                  <button type="button" onclick="selectGrammarOption(${slot}, ${oIdx})" ${batchSubmitted ? 'disabled' : ''}
+                    class="py-2.5 px-3 rounded-xl border-2 text-xs sm:text-sm font-semibold transition ${btnStyle}">
+                    ${opt}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${batchSubmitted && !isCorrect ? `
+              <div class="p-3 rounded-xl bg-rose-100/80 text-rose-900 text-xs sm:text-sm space-y-1">
+                <p class="font-bold">💡 正確答案：${item.opts[item.ans]}</p>
+                <p>解析：${item.exp}</p>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectGrammarOption(slot, optIdx) {
+      if (batchSubmitted) return;
+      currentBatchAnswers[slot] = optIdx;
+      renderTwoGrammarQuestions();
+    }
+
+    function submitGrammarBatch() {
+      const fb = document.getElementById('grammar-batch-feedback');
+      if (currentBatchAnswers[0] === undefined || currentBatchAnswers[1] === undefined) {
+        fb.textContent = "⚠️ 請先完成這兩題再檢查喔！";
+        fb.className = "text-sm font-semibold text-amber-600";
+        return;
+      }
+
+      batchSubmitted = true;
+      const gp = GRAMMAR_POINTS[activeGrammarIdx];
+      const st = grammarState[activeGrammarIdx];
+      let correctCount = 0;
+
+      currentBatchIndices.forEach((qIdx, slot) => {
+        if (currentBatchAnswers[slot] === gp.questions[qIdx].ans) correctCount++;
+      });
+
+      renderTwoGrammarQuestions();
+      document.getElementById('grammar-submit-btn').classList.add('hidden');
+      document.getElementById('grammar-next-batch-btn').classList.remove('hidden');
+
+      if (correctCount === 2) {
+        st.mastered = Math.min(10, st.mastered + 2);
+        st.cursor += 2;
+        const food = awardPetFood(2);
+        document.getElementById('grammar-mastery-badge').textContent = `已通過: ${st.mastered} / 10 題`;
+        renderGrammarTabs();
+        fb.textContent = `🎉 兩題全對！獲得 2 個台灣美食（${food.icon}）！1.5 秒後自動換 2 題新題目...`;
+        fb.className = "text-sm font-bold text-emerald-700";
+        setTimeout(() => {
+          if (batchSubmitted) loadTwoQuestionsForActiveGrammar();
+        }, 1600);
+      } else {
+        if (correctCount === 1) awardPetFood(1);
+        fb.textContent = `答對 ${correctCount} / 2 題，請看題目下方的解析與正確答案！`;
+        fb.className = "text-sm font-bold text-rose-700";
+      }
+    }
+
+    function loadNextTwoGrammarQuestions() {
+      const st = grammarState[activeGrammarIdx];
+      st.cursor += 2;
+      loadTwoQuestionsForActiveGrammar();
+    }
+
+    /**
+     * ============================================================================
+     * 10. MODULE 4 LOGIC: READING PASSAGE & FUN ACTIVITIES
+     * ============================================================================
+     */
+    let showReadPinyin = false;
+    let showReadEnglish = false;
+    let readingTfAnswers = {};
+    let currentPuzzleIdx = 0;
+    let puzzleSelected = [];
+    let puzzleRemaining = [];
+
+    function renderReadingText() {
+      const container = document.getElementById('reading-text-content');
+      if (!container) return;
+      container.innerHTML = READING_PARAGRAPHS.map((p, idx) => `
+        <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-stone-200/70 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <p class="text-base sm:text-lg font-medium text-slate-800 leading-relaxed">${p.zh}</p>
+            <button type="button" onclick="speakWithWebSpeech('${p.zh}', 1.0)" class="shrink-0 w-8 h-8 rounded-full bg-teal-50 hover:bg-teal-100 text-[#0F766E] text-sm flex items-center justify-center" title="朗讀本段">
+              🔊
+            </button>
+          </div>
+          ${showReadPinyin ? `<p class="text-xs sm:text-sm text-[#0F766E] font-medium leading-relaxed">${p.py}</p>` : ''}
+          ${showReadEnglish ? `<p class="text-xs sm:text-sm text-slate-500 leading-relaxed">${p.en}</p>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function playReadingAudio() {
+      const fullText = READING_PARAGRAPHS.map(p => p.zh).join('');
+      playAudio('reading', fullText, 1.0);
+    }
+
+    function toggleReadingPinyin() {
+      showReadPinyin = !showReadPinyin;
+      document.getElementById('btn-read-pinyin').className = showReadPinyin
+        ? "px-3 py-2 rounded-xl bg-[#0F766E] text-white text-xs font-semibold transition"
+        : "px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-semibold transition";
+      renderReadingText();
+    }
+
+    function toggleReadingEnglish() {
+      showReadEnglish = !showReadEnglish;
+      document.getElementById('btn-read-en').className = showReadEnglish
+        ? "px-3 py-2 rounded-xl bg-[#0F766E] text-white text-xs font-semibold transition"
+        : "px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-semibold transition";
+      renderReadingText();
+    }
+
+    function renderReadingTF() {
+      const list = document.getElementById('reading-tf-list');
+      if (!list) return;
+      list.innerHTML = READING_TF_CARDS.map(item => {
+        const userAns = readingTfAnswers[item.id];
+        const answered = userAns !== undefined;
+        const isCorrect = answered && userAns === item.isTrue;
+        return `
+          <div class="p-4 rounded-2xl border-2 ${
+            answered ? (isCorrect ? 'border-emerald-400 bg-emerald-50/40' : 'border-rose-400 bg-rose-50/40') : 'border-stone-200 bg-[#FAF8F5]'
+          } space-y-2.5 flex flex-col justify-between">
+            <p class="text-sm font-bold text-slate-800">${item.statement}</p>
+            <div class="flex gap-2">
+              <button type="button" onclick="answerReadingTF(${item.id}, true)" class="flex-1 py-2 rounded-xl text-xs font-bold border ${userAns === true ? 'bg-[#0F766E] text-white border-[#0F766E]' : 'bg-white border-stone-200 text-slate-700 hover:border-teal-400'}">
+                ⭕ 對 True
+              </button>
+              <button type="button" onclick="answerReadingTF(${item.id}, false)" class="flex-1 py-2 rounded-xl text-xs font-bold border ${userAns === false ? 'bg-[#0F766E] text-white border-[#0F766E]' : 'bg-white border-stone-200 text-slate-700 hover:border-teal-400'}">
+                ❌ 錯 False
+              </button>
+            </div>
+            ${answered ? `<p class="text-xs font-semibold ${isCorrect ? 'text-emerald-700' : 'text-rose-700'}">${item.note}</p>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function answerReadingTF(id, val) {
+      readingTfAnswers[id] = val;
+      renderReadingTF();
+    }
+
+    function resetReadingTF() {
+      readingTfAnswers = {};
+      renderReadingTF();
+    }
+
+    function initPuzzle(idx) {
+      currentPuzzleIdx = idx;
+      const item = READING_PUZZLES[idx];
+      puzzleSelected = [];
+      puzzleRemaining = shuffleArray(item.tiles.map((t, i) => ({ id: i, text: t })));
+      document.getElementById('puzzle-progress').textContent = `第 ${idx + 1} / ${READING_PUZZLES.length} 題`;
+      document.getElementById('puzzle-hint').textContent = item.hint;
+      document.getElementById('puzzle-feedback').textContent = "";
+      document.getElementById('puzzle-next-btn').classList.add('hidden');
+      renderPuzzleBoard();
+    }
+
+    function renderPuzzleBoard() {
+      const ansZone = document.getElementById('puzzle-answer-zone');
+      const poolZone = document.getElementById('puzzle-tiles-pool');
+      if (!ansZone || !poolZone) return;
+
+      ansZone.innerHTML = puzzleSelected.length === 0
+        ? `<span class="text-xs text-slate-400">點擊下方詞語卡片排列句子...</span>`
+        : puzzleSelected.map((t, i) => `
+            <button type="button" onclick="removePuzzleTile(${i})" class="px-3 py-1.5 rounded-xl bg-[#0F766E] text-white text-sm font-bold shadow-sm">
+              ${t.text}
+            </button>
+          `).join('');
+
+      poolZone.innerHTML = puzzleRemaining.map((t, i) => `
+        <button type="button" onclick="pickPuzzleTile(${i})" class="px-3 py-1.5 rounded-xl bg-white border-2 border-stone-200 hover:border-teal-400 text-slate-800 text-sm font-bold shadow-sm">
+          ${t.text}
+        </button>
+      `).join('');
+    }
+
+    function pickPuzzleTile(idx) {
+      const [t] = puzzleRemaining.splice(idx, 1);
+      puzzleSelected.push(t);
+      renderPuzzleBoard();
+    }
+
+    function removePuzzleTile(idx) {
+      const [t] = puzzleSelected.splice(idx, 1);
+      puzzleRemaining.push(t);
+      renderPuzzleBoard();
+    }
+
+    function clearCurrentPuzzle() {
+      initPuzzle(currentPuzzleIdx);
+    }
+
+    function checkPuzzleAnswer() {
+      const item = READING_PUZZLES[currentPuzzleIdx];
+      const userStr = puzzleSelected.map(t => t.text).join('');
+      const fb = document.getElementById('puzzle-feedback');
+      if (userStr === item.answer) {
+        fb.textContent = "🎉 完全正確！";
+        fb.className = "text-center text-sm font-bold text-emerald-700";
+        speakWithWebSpeech(item.answer, 1.0);
+        document.getElementById('puzzle-next-btn').classList.remove('hidden');
+      } else {
+        fb.textContent = "💡 再試試看，調整一下詞語順序！";
+        fb.className = "text-center text-sm font-bold text-rose-600";
+      }
+    }
+
+    function nextPuzzle() {
+      initPuzzle((currentPuzzleIdx + 1) % READING_PUZZLES.length);
+    }
+
+    /**
+     * ============================================================================
+     * 11. MODULE 5 LOGIC: 4 DIGITAL BOARD GAMES
+     * ============================================================================
+     */
+    function switchGameSubTab(gameKey) {
+      const keys = ['monopoly', 'yumi', 'bingo', 'scramble'];
+      keys.forEach(k => {
+        const box = document.getElementById(`game-box-${k}`);
+        const btn = document.getElementById(`gsub-${k}`);
+        if (k === gameKey) {
+          box.classList.remove('hidden');
+          btn.className = "py-2.5 px-2 rounded-2xl text-xs sm:text-sm font-bold bg-[#0F766E] text-white shadow-sm transition";
+        } else {
+          box.classList.add('hidden');
+          btn.className = "py-2.5 px-2 rounded-2xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-stone-100 transition";
+        }
+      });
+    }
+
+    // --- GAME 1: 環島大富翁 (Island-Hopping Monopoly with Location Quiz) ---
+    const MONOPOLY_TILES = [
+      { name: "台北車站", icon: "🚉", q: "從台北坐火車去花蓮，差不多要幾個小時？", opts: ["四個小時", "一個小時"], ans: 0 },
+      { name: "宜蘭礁溪", icon: "♨️", q: "宜蘭在台灣的哪裡？", opts: ["東部", "南部"], ans: 0 },
+      { name: "花蓮太魯閣", icon: "🏞️", q: "太魯閣風景不錯，有山又有什麼？", opts: ["有河", "有夜市"], ans: 0 },
+      { name: "台東海岸", icon: "🌊", q: "台灣四邊都是什麼？", opts: ["海", "高山"], ans: 0 },
+      { name: "墾丁海邊", icon: "🏖️", q: "台灣的夏天______菲律賓那麼熱。", opts: ["沒有", "比"], ans: 0 },
+      { name: "高雄西子灣", icon: "🌅", q: "國安下了火車，就坐什麼去西子灣？", opts: ["捷運", "飛機"], ans: 0 },
+      { name: "台灣高鐵", icon: "🚄", q: "搭高鐵比坐火車______。", opts: ["更快", "更慢"], ans: 0 },
+      { name: "台南夜市", icon: "🏮", q: "夜市裡最有名的飲料是什麼？", opts: ["珍珠奶茶", "咖啡"], ans: 0 },
+      { name: "南投日月潭", icon: "🚣", q: "日月潭離合歡山遠不遠？", opts: ["不遠，在附近", "很遠"], ans: 0 },
+      { name: "台中合歡山", icon: "❄️", q: "合歡山在台灣的哪裡？", opts: ["中部", "北部"], ans: 0 },
+      { name: "新竹風城", icon: "🌬️", q: "合歡山下雪了，很冷，______也很大。", opts: ["風", "雨"], ans: 0 },
+      { name: "台北捷運", icon: "🚇", q: "台北的捷運又方便又______。", opts: ["乾淨", "遠"], ans: 0 }
+    ];
+
+    let monoPos = 0;
+    let monoMoney = 5000;
+    let monoTime = 72;
+    let monoSolved = 0;
+    let monoWaitingAnswer = false;
+
+    function initMonopolyGame() {
+      monoPos = 0;
+      monoMoney = 5000;
+      monoTime = 72;
+      monoSolved = 0;
+      monoWaitingAnswer = false;
+      updateMonopolyHUD();
+      renderMonopolyBoard();
+      document.getElementById('mono-event-box').innerHTML = `
+        <p class="text-sm sm:text-base font-bold text-slate-800">出發囉！你現在在【台北車站】🚉</p>
+        <p class="text-xs text-slate-500">點擊「擲骰子」前往下一個地點並回答問題！</p>
+      `;
+      document.getElementById('mono-choices-box').innerHTML = "";
+      document.getElementById('mono-roll-btn').disabled = false;
+    }
+
+    function updateMonopolyHUD() {
+      document.getElementById('mono-money').textContent = `$${monoMoney.toLocaleString()}`;
+      document.getElementById('mono-time').textContent = `${monoTime} 小時`;
+      document.getElementById('mono-solved-count').textContent = `${monoSolved} 題`;
+    }
+
+    function renderMonopolyBoard() {
+      const board = document.getElementById('mono-board');
+      if (!board) return;
+      board.innerHTML = MONOPOLY_TILES.map((t, idx) => {
+        const isHere = idx === monoPos;
+        return `
+          <div class="p-2.5 rounded-2xl border-2 text-center transition ${
+            isHere ? 'border-[#0F766E] bg-teal-50 shadow-sm scale-[1.02]' : 'border-stone-200 bg-[#FAF8F5]'
+          }">
+            <div class="text-lg sm:text-xl">${isHere ? '🧳' : t.icon}</div>
+            <div class="text-[11px] sm:text-xs font-bold text-slate-800 truncate mt-0.5">${t.name}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function rollMonopolyDice() {
+      if (monoWaitingAnswer) return;
+      const diceIcon = document.getElementById('mono-dice-icon');
+      diceIcon.classList.add('dice-rolling');
+      document.getElementById('mono-roll-btn').disabled = true;
+
+      setTimeout(() => {
+        diceIcon.classList.remove('dice-rolling');
+        const step = Math.floor(Math.random() * 3) + 1;
+        monoPos = (monoPos + step) % MONOPOLY_TILES.length;
+        monoTime = Math.max(0, monoTime - step * 3);
+        renderMonopolyBoard();
+        updateMonopolyHUD();
+
+        const tile = MONOPOLY_TILES[monoPos];
+        monoWaitingAnswer = true;
+        document.getElementById('mono-event-box').innerHTML = `
+          <p class="text-xs font-bold text-[#0F766E]">🎲 前進 ${step} 步，來到【${tile.name} ${tile.icon}】！</p>
+          <p class="text-sm sm:text-base font-bold text-slate-800">${tile.q}</p>
+        `;
+        document.getElementById('mono-choices-box').innerHTML = tile.opts.map((opt, oIdx) => `
+          <button type="button" onclick="answerMonopolyTile(${oIdx})"
+            class="px-5 py-2.5 rounded-xl bg-white border-2 border-stone-200 hover:border-[#0F766E] hover:bg-teal-50 text-xs sm:text-sm font-bold text-slate-800 transition">
+            ${opt}
+          </button>
+        `).join('');
+      }, 450);
+    }
+
+    function answerMonopolyTile(oIdx) {
+      if (!monoWaitingAnswer) return;
+      monoWaitingAnswer = false;
+      const tile = MONOPOLY_TILES[monoPos];
+      const isRight = oIdx === tile.ans;
+      if (isRight) {
+        monoMoney += 500;
+        monoSolved++;
+        document.getElementById('mono-event-box').innerHTML = `
+          <p class="text-sm font-bold text-emerald-700">🎉 答對了！獲得旅遊獎金 +$500！</p>
+          <p class="text-xs text-slate-500">請繼續擲骰子前進！</p>
+        `;
+      } else {
+        monoMoney = Math.max(0, monoMoney - 200);
+        document.getElementById('mono-event-box').innerHTML = `
+          <p class="text-sm font-bold text-rose-700">💡 正確答案是「${tile.opts[tile.ans]}」喔！</p>
+          <p class="text-xs text-slate-500">繼續擲骰子挑戰下一站吧！</p>
+        `;
+      }
+      document.getElementById('mono-choices-box').innerHTML = "";
+      document.getElementById('mono-roll-btn').disabled = false;
+      updateMonopolyHUD();
+    }
+
+    // --- GAME 2: 「跟友美去旅行」戀愛旅行規劃師 (Travel RPG) ---
+    const YUMI_STAGES = [
+      {
+        title: "第 1 關：決定旅行地點",
+        yumiLine: "友美說：「我沒看過雪，這次放假想去會下雪的地方玩！」",
+        opts: [
+          { text: "帶她去台中合歡山看雪", delta: 1, reply: "友美超開心：「太好了！合歡山離日月潭也很近！」❤️" },
+          { text: "帶她去高雄西子灣看海", delta: -1, reply: "友美說：「西子灣很漂亮，可是那裡不會下雪喔！」💔" }
+        ]
+      },
+      {
+        title: "第 2 關：選擇交通工具",
+        yumiLine: "友美說：「我們只有三天兩夜，怎麼去比較快？」",
+        opts: [
+          { text: "搭高鐵去，這樣更快！", delta: 1, reply: "友美笑著說：「對呀，搭高鐵只需要一個半小時！」❤️" },
+          { text: "坐慢車去，大概要五個小時", delta: -1, reply: "友美說：「坐車時間太久了，沒有高鐵那麼快！」💔" }
+        ]
+      },
+      {
+        title: "第 3 關：旅館突發危機",
+        yumiLine: "糟糕！到了旅館以後，發現房間的浴室沒有水！怎麼辦？",
+        opts: [
+          { text: "請旅館老闆幫我們換房間", delta: 1, reply: "老闆說付一半的錢就好了，友美覺得你很會解決問題！❤️" },
+          { text: "沒關係，三天都不洗澡了", delta: -1, reply: "友美嚇了一跳：「沒有水怎麼洗澡呀！」💔" }
+        ]
+      },
+      {
+        title: "第 4 關：晚上逛夜市吃美食",
+        yumiLine: "友美說：「台灣夜市好熱鬧！最有名的食物是什麼？」",
+        opts: [
+          { text: "小籠包、牛肉麵跟珍珠奶茶", delta: 1, reply: "友美吃得很開心：「又便宜又好吃，我最喜歡珍珠奶茶了！」❤️" },
+          { text: "漢堡、披薩跟可樂", delta: -1, reply: "友美說：「這些在我的國家也常常吃，我想吃台灣食物！」💔" }
+        ]
+      },
+      {
+        title: "第 5 關：留下美好回憶",
+        yumiLine: "風景這麼漂亮，最後要做什麼呢？",
+        opts: [
+          { text: "多照一些相片，大家笑得好開心", delta: 1, reply: "友美說：「這次旅行真好玩，下次我們再一起去旅行吧！」❤️" },
+          { text: "一直在旅館玩手機遊戲", delta: -1, reply: "友美說：「出來旅行不要一直玩手機遊戲啦！」💔" }
+        ]
+      }
+    ];
+
+    let yumiIdx = 0;
+    let yumiHearts = 3;
+
+    function initYumiGame() {
+      yumiIdx = 0;
+      yumiHearts = 3;
+      renderYumiStage();
+    }
+
+    function renderYumiStage() {
+      const card = document.getElementById('yumi-stage-card');
+      const heartsEl = document.getElementById('yumi-hearts');
+      const badgeEl = document.getElementById('yumi-stage-badge');
+      if (!card) return;
+
+      const clamped = Math.max(0, Math.min(5, yumiHearts));
+      heartsEl.textContent = "❤️".repeat(clamped) + "🤍".repeat(5 - clamped);
+
+      if (yumiIdx >= YUMI_STAGES.length) {
+        badgeEl.textContent = "旅行結束！";
+        card.innerHTML = `
+          <div class="text-center space-y-3 py-4">
+            <div class="text-4xl">${clamped >= 4 ? '🥰🎉' : '😊🎒'}</div>
+            <h3 class="text-lg font-bold text-slate-800">
+              ${clamped >= 4 ? '大成功！友美答應當你的女朋友了！' : '旅行結束了，下次再幫友美計畫得更好吧！'}
+            </h3>
+            <p class="text-xs text-slate-500">最終好感度：${clamped} / 5 顆愛心</p>
+            <button type="button" onclick="initYumiGame()" class="px-6 py-2.5 rounded-2xl bg-[#0F766E] text-white text-xs font-bold shadow-sm">
+              ↻ 再玩一次
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const st = YUMI_STAGES[yumiIdx];
+      badgeEl.textContent = `第 ${yumiIdx + 1} / ${YUMI_STAGES.length} 關`;
+      card.innerHTML = `
+        <h3 class="text-base font-bold text-[#0F766E]">${st.title}</h3>
+        <p class="text-sm sm:text-base font-bold text-slate-800 bg-white p-3.5 rounded-xl border border-stone-200">${st.yumiLine}</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          ${st.opts.map((o, oIdx) => `
+            <button type="button" onclick="chooseYumiOption(${oIdx})"
+              class="p-3.5 rounded-xl bg-white border-2 border-stone-200 hover:border-[#0F766E] hover:bg-teal-50/50 text-left text-xs sm:text-sm font-bold text-slate-800 transition">
+              👉 ${o.text}
+            </button>
+          `).join('')}
+        </div>
+        <div id="yumi-reply-box" class="hidden text-xs sm:text-sm font-bold p-3 rounded-xl"></div>
+      `;
+    }
+
+    function chooseYumiOption(oIdx) {
+      const st = YUMI_STAGES[yumiIdx];
+      const chosen = st.opts[oIdx];
+      yumiHearts += chosen.delta;
+      const replyBox = document.getElementById('yumi-reply-box');
+      replyBox.classList.remove('hidden');
+      replyBox.textContent = chosen.reply;
+      replyBox.className = chosen.delta > 0
+        ? "text-xs sm:text-sm font-bold p-3 rounded-xl bg-emerald-100 text-emerald-800"
+        : "text-xs sm:text-sm font-bold p-3 rounded-xl bg-rose-100 text-rose-800";
+
+      setTimeout(() => {
+        yumiIdx++;
+        renderYumiStage();
+      }, 1300);
+    }
+
+    // --- GAME 3: 夜市套圈圈 & 賓果連線 (Classroom Sentence Bingo) ---
+    const BINGO_WORDS_POOL = [
+      { word: "小籠包", icon: "🥟" },
+      { word: "牛肉麵", icon: "🍜" },
+      { word: "珍珠奶茶", icon: "🧋" },
+      { word: "高鐵", icon: "🚄" },
+      { word: "捷運", icon: "🚇" },
+      { word: "太魯閣", icon: "🏞️" },
+      { word: "合歡山", icon: "❄️" },
+      { word: "日月潭", icon: "🚣" },
+      { word: "西子灣", icon: "🌅" },
+      { word: "夜市", icon: "🏮" },
+      { word: "放假", icon: "📅" },
+      { word: "旅行", icon: "🧳" }
+    ];
+
+    let bingoBoardItems = [];
+    let bingoMarked = Array(9).fill(false);
+    let bingoAimPos = 50;
+    let bingoAimDir = 1;
+    let bingoAimTimer = null;
+
+    function initBingoGame() {
+      bingoBoardItems = shuffleArray(BINGO_WORDS_POOL).slice(0, 9);
+      bingoMarked = Array(9).fill(false);
+      document.getElementById('bingo-sentence-prompt').classList.add('hidden');
+      document.getElementById('bingo-feedback').textContent = "抓準時間按「丟出圈圈」，或直接點擊格子套圈圈！";
+      renderBingoGrid();
+    }
+
+    function renderBingoGrid() {
+      const grid = document.getElementById('bingo-grid');
+      if (!grid) return;
+      grid.innerHTML = bingoBoardItems.map((item, idx) => {
+        const isHit = bingoMarked[idx];
+        return `
+          <button onclick="markBingoCell(${idx})"
+            class="relative aspect-square rounded-2xl border-2 p-2 flex flex-col items-center justify-center gap-1 transition ${
+              isHit
+                ? 'border-[#0F766E] bg-teal-50 shadow-sm ring-landed'
+                : 'border-stone-200 bg-[#FAF8F5] hover:border-teal-300'
+            }">
+            <span class="text-2xl sm:text-3xl">${item.icon}</span>
+            <span class="text-xs sm:text-sm font-bold text-slate-800">${item.word}</span>
+            ${isHit ? `<span class="absolute top-1.5 right-1.5 text-xs font-bold text-[#0F766E]">⭕</span>` : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function startBingoAimLoop() {
+      if (bingoAimTimer) return;
+      bingoAimTimer = setInterval(() => {
+        bingoAimPos += bingoAimDir * 3.5;
+        if (bingoAimPos >= 95) { bingoAimPos = 95; bingoAimDir = -1; }
+        if (bingoAimPos <= 5)  { bingoAimPos = 5;  bingoAimDir = 1; }
+        const cursor = document.getElementById('bingo-aim-cursor');
+        if (cursor) cursor.style.left = `${bingoAimPos}%`;
+      }, 30);
+    }
+
+    function stopBingoAimLoop() {
+      if (bingoAimTimer) {
+        clearInterval(bingoAimTimer);
+        bingoAimTimer = null;
+      }
+    }
+
+    function tossNightMarketRing() {
+      const fb = document.getElementById('bingo-feedback');
+      if (bingoAimPos >= 25 && bingoAimPos <= 75) {
+        const unhit = bingoMarked.map((v, i) => (!v ? i : -1)).filter(i => i !== -1);
+        if (unhit.length > 0) {
+          const target = unhit[Math.floor(Math.random() * unhit.length)];
+          markBingoCell(target);
+        }
+      } else {
+        fb.textContent = "💨 差一點點！準星在中間綠色區域時按「丟出圈圈」喔！";
+        fb.className = "text-xs sm:text-sm font-bold min-h-[20px] text-amber-600";
+      }
+    }
+
+    function markBingoCell(idx) {
+      if (bingoMarked[idx]) return;
+      bingoMarked[idx] = true;
+      renderBingoGrid();
+      speakWithWebSpeech(bingoBoardItems[idx].word, 1.0);
+      document.getElementById('bingo-feedback').textContent = `⭕ 套中了「${bingoBoardItems[idx].word}」！`;
+      document.getElementById('bingo-feedback').className = "text-xs sm:text-sm font-bold min-h-[20px] text-[#0F766E]";
+      checkBingoLine();
+    }
+
+    function checkBingoLine() {
+      const lines = [
+        [0,1,2], [3,4,5], [6,7,8],
+        [0,3,6], [1,4,7], [2,5,8],
+        [0,4,8], [2,4,6]
+      ];
+      for (const line of lines) {
+        if (line.every(i => bingoMarked[i])) {
+          const words = line.map(i => bingoBoardItems[i].word).join('、');
+          document.getElementById('bingo-line-words').textContent = words;
+          document.getElementById('bingo-sentence-prompt').classList.remove('hidden');
+          return;
+        }
+      }
+    }
+
+    // --- GAME 4: 句子重組挑戰 (Random Dialogue/Vocab/Grammar Scramble) ---
+    const GAME_SCRAMBLE_POOL = [
+      { tag: "對話句子", hint: "提示：Taroko has mountains and rivers.", tiles: ["太魯閣", "不錯", "，", "有山", "又有河", "。"], answer: "太魯閣不錯，有山又有河。" },
+      { tag: "對話句子", hint: "提示：Hualien is in eastern Taiwan, a bit far from Taipei.", tiles: ["花蓮", "在台灣東部", "，", "離台北", "有點兒遠", "。"], answer: "花蓮在台灣東部，離台北有點兒遠。" },
+      { tag: "對話句子", hint: "提示：I originally wanted to go there, but there were no tickets.", tiles: ["我本來", "要去那裡", "，", "可是", "沒有車票了", "。"], answer: "我本來要去那裡，可是沒有車票了。" },
+      { tag: "對話句子", hint: "提示：As soon as I got off the train, I took the MRT to Sizihwan.", tiles: ["我下了火車", "就坐捷運", "去西子灣了", "。"], answer: "我下了火車就坐捷運去西子灣了。" },
+      { tag: "語法例句", hint: "提示：This vacation is not as long as last time.", tiles: ["這次放假", "沒有", "上次放得", "那麼久", "。"], answer: "這次放假沒有上次放得那麼久。" },
+      { tag: "語法例句", hint: "提示：You should take the high-speed rail; it's even faster.", tiles: ["你應該", "搭高鐵去", "，", "這樣", "更快", "。"], answer: "你應該搭高鐵去，這樣更快。" },
+      { tag: "語法例句", hint: "提示：Last night I took a shower and then went to sleep.", tiles: ["昨天晚上", "我洗了澡", "，", "就睡覺了", "。"], answer: "昨天晚上我洗了澡，就睡覺了。" },
+      { tag: "語法例句", hint: "提示：Japan is really close to Taiwan.", tiles: ["日本", "離台灣", "真的很近", "。"], answer: "日本離台灣真的很近。" },
+      { tag: "生詞例句", hint: "提示：Dad reads the newspaper as soon as he wakes up.", tiles: ["爸爸", "每天早上", "一起床", "就看報紙", "。"], answer: "爸爸每天早上一起床就看報紙。" },
+      { tag: "生詞例句", hint: "提示：Because it snows often recently, traffic is inconvenient.", tiles: ["因為", "最近常常下雪", "，", "所以", "交通很不方便", "。"], answer: "因為最近常常下雪，所以交通很不方便。" },
+      { tag: "生詞例句", hint: "提示：The food in the night market is inexpensive and delicious.", tiles: ["夜市裡", "有很多", "有名的食物", "，", "又便宜又好吃", "。"], answer: "夜市裡有很多有名的食物，又便宜又好吃。" },
+      { tag: "生詞例句", hint: "提示：Everyone in this photo is smiling very happily.", tiles: ["這張照片裡", "的人", "都笑得", "很開心", "。"], answer: "這張照片裡的人都笑得很開心。" }
+    ];
+
+    let shuffledGameScrambles = [];
+    let gScrambleIdx = 0;
+    let gScrambleSelected = [];
+    let gScrambleRemaining = [];
+
+    function initGameScramble() {
+      shuffledGameScrambles = shuffleArray(GAME_SCRAMBLE_POOL);
+      gScrambleIdx = 0;
+      loadGameScrambleItem();
+    }
+
+    function loadGameScrambleItem() {
+      const item = shuffledGameScrambles[gScrambleIdx];
+      gScrambleSelected = [];
+      gScrambleRemaining = shuffleArray(item.tiles.map((t, i) => ({ id: i, text: t })));
+      document.getElementById('gscramble-progress').textContent = `第 ${gScrambleIdx + 1} / ${shuffledGameScrambles.length} 題`;
+      document.getElementById('gscramble-tag').textContent = item.tag;
+      document.getElementById('gscramble-hint').textContent = item.hint;
+      document.getElementById('gscramble-feedback').textContent = "";
+      document.getElementById('gscramble-next-btn').classList.add('hidden');
+      renderGameScrambleBoard();
+    }
+
+    function renderGameScrambleBoard() {
+      const ansZone = document.getElementById('gscramble-answer-zone');
+      const poolZone = document.getElementById('gscramble-tiles-pool');
+      if (!ansZone || !poolZone) return;
+
+      ansZone.innerHTML = gScrambleSelected.length === 0
+        ? `<span class="text-xs text-slate-400">點擊下方詞語卡片排出正確句子...</span>`
+        : gScrambleSelected.map((tile, idx) => `
+            <button onclick="removeGameScrambleTile(${idx})" class="px-3.5 py-2 rounded-xl bg-[#0F766E] text-white font-bold text-sm shadow-sm hover:bg-teal-800 transition">
+              ${tile.text}
+            </button>
+          `).join('');
+
+      poolZone.innerHTML = gScrambleRemaining.map((tile, idx) => `
+        <button onclick="pickGameScrambleTile(${idx})" class="px-3.5 py-2 rounded-xl bg-white border-2 border-stone-200 hover:border-teal-400 text-slate-800 font-bold text-sm shadow-sm transition">
+          ${tile.text}
+        </button>
+      `).join('');
+    }
+
+    function pickGameScrambleTile(idx) {
+      const [tile] = gScrambleRemaining.splice(idx, 1);
+      gScrambleSelected.push(tile);
+      renderGameScrambleBoard();
+    }
+
+    function removeGameScrambleTile(idx) {
+      const [tile] = gScrambleSelected.splice(idx, 1);
+      gScrambleRemaining.push(tile);
+      renderGameScrambleBoard();
+    }
+
+    function clearCurrentGameScramble() {
+      loadGameScrambleItem();
+    }
+
+    function checkGameScrambleAnswer() {
+      const item = shuffledGameScrambles[gScrambleIdx];
+      const userStr = gScrambleSelected.map(t => t.text).join('');
+      const fb = document.getElementById('gscramble-feedback');
+      if (userStr === item.answer) {
+        fb.textContent = "🎉 太棒了！句子重組完全正確！";
+        fb.className = "text-center text-sm font-bold text-emerald-700";
+        speakWithWebSpeech(item.answer, 1.0);
+        document.getElementById('gscramble-next-btn').classList.remove('hidden');
+      } else {
+        fb.textContent = "💡 語序還不太對喔，再調整看看！";
+        fb.className = "text-center text-sm font-bold text-rose-600";
+      }
+    }
+
+    function nextGameScramble() {
+      gScrambleIdx = (gScrambleIdx + 1) % shuffledGameScrambles.length;
+      loadGameScrambleItem();
+    }
+
+    /**
+     * ============================================================================
+     * 11B. MODULE 0 LOGIC: CHINESE ZODIAC TAMAGOTCHI PET HOME (小寵物的家)
+     * ============================================================================
+     */
+    const ZODIAC_ANIMALS = [
+      { id: "rat",     name: "鼠", label: "小老鼠", emoji: "🐭" },
+      { id: "ox",      name: "牛", label: "小牛",   emoji: "🐮" },
+      { id: "tiger",   name: "虎", label: "小老虎", emoji: "🐯" },
+      { id: "rabbit",  name: "兔", label: "小兔子", emoji: "🐰" },
+      { id: "dragon",  name: "龍", label: "小龍",   emoji: "🐲" },
+      { id: "snake",   name: "蛇", label: "小蛇",   emoji: "🐍" },
+      { id: "horse",   name: "馬", label: "小馬",   emoji: "🐴" },
+      { id: "goat",    name: "羊", label: "小羊",   emoji: "🐑" },
+      { id: "monkey",  name: "猴", label: "小猴子", emoji: "🐵" },
+      { id: "rooster", name: "雞", label: "小公雞", emoji: "🐔" },
+      { id: "dog",     name: "狗", label: "小狗狗", emoji: "🐶" },
+      { id: "pig",     name: "豬", label: "小豬",   emoji: "🐷" }
+    ];
+
+    const PET_GROWTH_STAGES = [
+      {
+        minExp: 0,
+        badge: "Lv.1 寶寶期 🥚",
+        suffix: "寶寶",
+        topAcc: "🍼",
+        bottomAcc: "🎒",
+        sizeClass: "text-6xl sm:text-7xl",
+        desc: "剛開始在台灣旅行，背著可愛的小書包！"
+      },
+      {
+        minExp: 40,
+        badge: "Lv.2 少年旅行家 🎒",
+        suffix: "小旅行家",
+        topAcc: "🧢",
+        bottomAcc: "📷 🗺️",
+        sizeClass: "text-7xl sm:text-8xl",
+        desc: "長大了一點！戴上帽子，帶著照相機和地圖去旅行！"
+      },
+      {
+        minExp: 90,
+        badge: "Lv.3 青年探險家 🚄",
+        suffix: "探險家",
+        topAcc: "🕶️",
+        bottomAcc: "📷 🚄 🧋",
+        sizeClass: "text-8xl sm:text-9xl",
+        desc: "變得更有精神了！會自己搭高鐵、逛夜市吃美食！"
+      },
+      {
+        minExp: 150,
+        badge: "Lv.4 台灣旅行達人 👑",
+        suffix: "台灣旅行王",
+        topAcc: "👑",
+        bottomAcc: "✨ 🏝️ 📷 ✨",
+        sizeClass: "text-8xl sm:text-9xl",
+        desc: "進化成台灣旅行達人！戴上皇冠環島成功！"
+      }
+    ];
+
+    let petState = {
+      zodiacId: null,
+      exp: 0,
+      location: "台北",
+      foods: { boba: 1, bao: 1, noodle: 1 },
+      speech: "你好！快點餵我吃台灣美食，或帶我去旅行吧！"
+    };
+
+    function renderZodiacGrid() {
+      const grid = document.getElementById('zodiac-grid');
+      if (!grid) return;
+      grid.innerHTML = ZODIAC_ANIMALS.map(z => `
+        <button type="button" onclick="selectZodiacPet('${z.id}')"
+          class="p-3.5 rounded-2xl border-2 border-stone-200 bg-[#FAF8F5] hover:border-[#0F766E] hover:bg-teal-50/60 flex flex-col items-center gap-1 transition active:scale-95">
+          <span class="text-3xl sm:text-4xl">${z.emoji}</span>
+          <span class="text-sm font-bold text-slate-800">${z.name}</span>
+          <span class="text-[11px] text-slate-500">${z.label}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectZodiacPet(zodiacId) {
+      petState.zodiacId = zodiacId;
+      const z = ZODIAC_ANIMALS.find(item => item.id === zodiacId);
+      petState.speech = `你好！我是你的${z.label}！我們一起在台灣旅行吧！`;
+      speakWithWebSpeech(petState.speech, 1.0);
+      renderPetHome();
+    }
+
+    function openZodiacSelector() {
+      document.getElementById('pet-select-screen').classList.remove('hidden');
+      document.getElementById('pet-home-screen').classList.add('hidden');
+    }
+
+    function getCurrentPetStage() {
+      let current = PET_GROWTH_STAGES[0];
+      for (const st of PET_GROWTH_STAGES) {
+        if (petState.exp >= st.minExp) current = st;
+      }
+      return current;
+    }
+
+    function renderPetHome() {
+      const selectScreen = document.getElementById('pet-select-screen');
+      const homeScreen = document.getElementById('pet-home-screen');
+
+      if (!petState.zodiacId) {
+        selectScreen.classList.remove('hidden');
+        homeScreen.classList.add('hidden');
+        return;
+      }
+
+      selectScreen.classList.add('hidden');
+      homeScreen.classList.remove('hidden');
+
+      const z = ZODIAC_ANIMALS.find(item => item.id === petState.zodiacId);
+      const st = getCurrentPetStage();
+
+      document.getElementById('pet-stage-badge').textContent = st.badge;
+      document.getElementById('pet-location-badge').textContent = `📍 現在在：${petState.location}`;
+      document.getElementById('pet-speech').textContent = petState.speech;
+      document.getElementById('pet-accessory-top').textContent = st.topAcc;
+      const mainEmoji = document.getElementById('pet-main-emoji');
+      mainEmoji.textContent = z.emoji;
+      mainEmoji.className = `${st.sizeClass} select-none transition-all duration-500`;
+      document.getElementById('pet-accessory-bottom').textContent = st.bottomAcc;
+
+      document.getElementById('pet-name-title').textContent = `${z.label}${st.suffix}`;
+      document.getElementById('pet-stage-desc').textContent = st.desc;
+
+      // EXP bar (max visual cap 200)
+      const nextStage = PET_GROWTH_STAGES.find(s => s.minExp > petState.exp);
+      const targetExp = nextStage ? nextStage.minExp : 200;
+      const pct = Math.min(100, Math.round((petState.exp / targetExp) * 100));
+      document.getElementById('pet-exp-text').textContent = `${petState.exp} / ${targetExp} EXP`;
+      document.getElementById('pet-exp-bar').style.width = `${pct}%`;
+
+      // Update food counts
+      document.getElementById('food-count-boba').textContent = petState.foods.boba;
+      document.getElementById('food-count-bao').textContent = petState.foods.bao;
+      document.getElementById('food-count-noodle').textContent = petState.foods.noodle;
+    }
+
+    function awardPetFood(count = 1) {
+      const foodTypes = [
+        { key: 'boba', name: '珍珠奶茶', icon: '🧋' },
+        { key: 'bao', name: '小籠包', icon: '🥟' },
+        { key: 'noodle', name: '牛肉麵', icon: '🍜' }
+      ];
+      let lastChosen = foodTypes[0];
+      for (let i = 0; i < count; i++) {
+        lastChosen = foodTypes[Math.floor(Math.random() * foodTypes.length)];
+        petState.foods[lastChosen.key]++;
+      }
+
+      // Show floating reward toast
+      const banner = document.getElementById('pet-reward-banner');
+      document.getElementById('pet-reward-icon').textContent = lastChosen.icon;
+      document.getElementById('pet-reward-text').textContent =
+        count === 1
+          ? `答對了！獲得 1 個${lastChosen.name}（可去寵物家餵食）`
+          : `太棒了！獲得 ${count} 個台灣美食（可去寵物家餵食）`;
+      banner.classList.remove('hidden');
+      clearTimeout(window._rewardBannerTimer);
+      window._rewardBannerTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 2600);
+
+      return lastChosen;
+    }
+
+    function feedPet(foodKey) {
+      const foodLabels = {
+        boba: { name: "珍珠奶茶", line: "好好喝！珍珠奶茶真好喝，我又長大了一點！" },
+        bao: { name: "小籠包", line: "小籠包真好吃！我吃飽了，很有精神！" },
+        noodle: { name: "牛肉麵", line: "牛肉麵又香又好吃！謝謝你餵我！" }
+      };
+
+      if (petState.foods[foodKey] <= 0) {
+        petState.speech = `背包裡沒有${foodLabels[foodKey].name}了！快去聽力、生詞或語法答題賺美食吧！`;
+        renderPetHome();
+        return;
+      }
+
+      const prevStage = getCurrentPetStage();
+      petState.foods[foodKey]--;
+      petState.exp += 15;
+      const newStage = getCurrentPetStage();
+
+      if (newStage.minExp > prevStage.minExp) {
+        petState.speech = `✨ 哇！我進化成「${newStage.badge}」了！外觀也變帥了！`;
+      } else {
+        petState.speech = foodLabels[foodKey].line;
+      }
+
+      speakWithWebSpeech(petState.speech, 1.0);
+      renderPetHome();
+    }
+
+    function travelWithPet(placeName, icon, speechLine) {
+      // Consume 1 available food item as travel energy
+      const availableKey = ['boba', 'bao', 'noodle'].find(k => petState.foods[k] > 0);
+      if (!availableKey) {
+        petState.speech = "出發去旅行需要 1 個台灣美食當點心！先去答題賺美食吧！";
+        renderPetHome();
+        return;
+      }
+
+      const prevStage = getCurrentPetStage();
+      petState.foods[availableKey]--;
+      petState.location = placeName;
+      petState.exp += 20;
+      const newStage = getCurrentPetStage();
+
+      if (newStage.minExp > prevStage.minExp) {
+        petState.speech = `🎉 到了${placeName}！我還進化成「${newStage.badge}」了！`;
+      } else {
+        petState.speech = `${icon} ${speechLine}`;
+      }
+
+      speakWithWebSpeech(speechLine, 1.0);
+      renderPetHome();
+    }
+
+    /**
+     * ============================================================================
+     * 12. INITIALIZE APPLICATION ON LOAD
+     * ============================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      // Lightweight check for local audio pack (zero API cost)
+      checkLocalAudioPack();
+
+      // Module 0 (Zodiac Pet Home)
+      renderZodiacGrid();
+      renderPetHome();
+
+      // Module 1
+      renderDialogueScript();
+      renderListeningQuiz();
+
+      // Module 2 (Starts with 3D Flip Card mode across all 49 words)
+      resetAndShuffleVocab();
+
+      // Module 3
+      initGrammarState();
+      loadTwoQuestionsForActiveGrammar();
+
+      // Module 4
+      renderReadingText();
+      renderReadingTF();
+      initPuzzle(0);
+
+      // Module 5 (4 Digital Board Games)
+      initMonopolyGame();
+      initYumiGame();
+      initBingoGame();
+      initGameScramble();
+    });
+  </script>
+</body>
+</html>
