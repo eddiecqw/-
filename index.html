@@ -779,20 +779,27 @@
       // 部署到 Vercel 前請保持 apiKey 為空字串 ""，以免金鑰外洩或重複消耗額度
       endpoint: "https://foundrydemoeddie.cognitiveservices.azure.com/",
       apiKey: "",
-      voiceFemale: "zh-TW-HsiaoChenNeural",
-      voiceMale: "zh-TW-YunJheNeural"
+      // 對話雙男聲（與 generate_audio.py 完全一致）
+      voiceZhongming: "zh-CN-Yunfan:DragonHDLatestNeural",
+      voiceGuoan:     "zh-CN-Yunxiao:DragonHDFlashLatestNeural",
+      // 旁白、生詞、短文、例句、聽力題目與選項
+      voiceFemale:    "zh-TW-HsiaoChenNeural",
+      voiceMale:      "zh-TW-YunJheNeural"
     };
 
-    // 集中管理所有預錄 MP3 路徑（檔名與 generate_audio.py 完全對應）
+    // 集中管理所有預錄 MP3 路徑（檔名與 generate_audio.py 完全一一對應）
     const AUDIO_CONFIG = {
-      dialogue1: "audio/dialogue1.mp3",
-      dialogue2: "audio/dialogue2.mp3",
-      reading:   "audio/reading.mp3",
+      // 雙男聲拼接完整對話、漫畫頁與短文（不含發言人名字）
+      dialogue1:   "audio/dialogue1.mp3",
+      dialogue2:   "audio/dialogue2.mp3",
+      reading:     "audio/reading.mp3",
       comic_page1: "audio/comic_page1.mp3",
       comic_page2: "audio/comic_page2.mp3",
       comic_page3: "audio/comic_page3.mp3",
       comic_page4: "audio/comic_page4.mp3",
       comic_page5: "audio/comic_page5.mp3",
+
+      // 聽力測驗 5 題與 20 個選項（無文字純音檔）
       q1_prompt: "audio/q1_prompt.mp3", q1_optA: "audio/q1_optA.mp3", q1_optB: "audio/q1_optB.mp3", q1_optC: "audio/q1_optC.mp3", q1_optD: "audio/q1_optD.mp3",
       q2_prompt: "audio/q2_prompt.mp3", q2_optA: "audio/q2_optA.mp3", q2_optB: "audio/q2_optB.mp3", q2_optC: "audio/q2_optC.mp3", q2_optD: "audio/q2_optD.mp3",
       q3_prompt: "audio/q3_prompt.mp3", q3_optA: "audio/q3_optA.mp3", q3_optB: "audio/q3_optB.mp3", q3_optC: "audio/q3_optC.mp3", q3_optD: "audio/q3_optD.mp3",
@@ -800,9 +807,50 @@
       q5_prompt: "audio/q5_prompt.mp3", q5_optA: "audio/q5_optA.mp3", q5_optB: "audio/q5_optB.mp3", q5_optC: "audio/q5_optC.mp3", q5_optD: "audio/q5_optD.mp3"
     };
 
-    // 自動註冊 v01 ~ v49 生詞音檔路徑
+    // 註冊對話一單句 d1_01 ~ d1_14（中明 / 國安 雙男聲）
+    for (let i = 1; i <= 14; i++) {
+      const id = 'd1_' + String(i).padStart(2, '0');
+      AUDIO_CONFIG[id] = `audio/${id}.mp3`;
+    }
+
+    // 註冊對話二單句 d2_01 ~ d2_12（中明 / 國安 雙男聲）
+    for (let i = 1; i <= 12; i++) {
+      const id = 'd2_' + String(i).padStart(2, '0');
+      AUDIO_CONFIG[id] = `audio/${id}.mp3`;
+    }
+
+    // 註冊 v01 ~ v49 生詞單字與例句 v01_ex ~ v49_ex
     for (let i = 1; i <= 49; i++) {
       const id = 'v' + String(i).padStart(2, '0');
+      AUDIO_CONFIG[id] = `audio/${id}.mp3`;
+      AUDIO_CONFIG[`${id}_ex`] = `audio/${id}_ex.mp3`;
+    }
+
+    // 註冊語法點例句 g1_ex1 ~ g6_ex2
+    for (let g = 1; g <= 6; g++) {
+      AUDIO_CONFIG[`g${g}_ex1`] = `audio/g${g}_ex1.mp3`;
+      AUDIO_CONFIG[`g${g}_ex2`] = `audio/g${g}_ex2.mp3`;
+    }
+
+    // 註冊閱讀短文分句 reading_s1 ~ reading_s6
+    for (let i = 1; i <= 6; i++) {
+      AUDIO_CONFIG[`reading_s${i}`] = `audio/reading_s${i}.mp3`;
+    }
+
+    // 註冊友美互動提示 yumi_01 ~ yumi_05
+    for (let i = 1; i <= 5; i++) {
+      AUDIO_CONFIG[`yumi_0${i}`] = `audio/yumi_0${i}.mp3`;
+    }
+
+    // 註冊夜市套圈圈獨立詞 ring_01 ~ ring_10
+    for (let i = 1; i <= 10; i++) {
+      const id = 'ring_' + String(i).padStart(2, '0');
+      AUDIO_CONFIG[id] = `audio/${id}.mp3`;
+    }
+
+    // 註冊句子重組 scr_01 ~ scr_15
+    for (let i = 1; i <= 15; i++) {
+      const id = 'scr_' + String(i).padStart(2, '0');
       AUDIO_CONFIG[id] = `audio/${id}.mp3`;
     }
 
@@ -812,7 +860,7 @@
     let currentActiveKey = null;
     let isAudioPaused = false;
     let currentAudioOnStateChange = null;
-    const TTS_CACHE_NAME = "l16-foundry-tts-cache-v1";
+    const TTS_CACHE_NAME = "l16-foundry-tts-cache-v2";
     const memoryBlobUrlCache = new Map();
 
     /**
@@ -959,8 +1007,9 @@
           }
         }
 
+        const xmlLang = voiceName.toLowerCase().startsWith('zh-cn-') ? 'zh-CN' : 'zh-TW';
         const safeText = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        const ssml = `<speak version="1.0" xml:lang="zh-TW"><voice name="${voiceName}">${safeText}</voice></speak>`;
+        const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${xmlLang}"><voice name="${voiceName}">${safeText}</voice></speak>`;
         const base = FOUNDRY_TTS_CONFIG.endpoint.replace(/\/+$/, '');
         const resp = await fetch(`${base}/cognitiveservices/v1`, {
           method: 'POST',
@@ -1126,11 +1175,14 @@
      */
     async function checkLocalAudioPack() {
       try {
-        const resp = await fetch(AUDIO_CONFIG.dialogue1, { method: 'HEAD' });
-        if (resp.ok) {
-          console.info('✅ 偵測到本地 audio/ 語音包，將優先播放預錄 MP3。');
+        const checks = ['dialogue1', 'd1_01', 'comic_page1'];
+        const results = await Promise.all(
+          checks.map(k => fetch(AUDIO_CONFIG[k], { method: 'HEAD' }).then(r => r.ok).catch(() => false))
+        );
+        if (results.every(Boolean)) {
+          console.info('✅ 偵測到本地雙男聲對話與漫畫 audio/ 語音包，將優先播放預錄 MP3。');
         } else {
-          console.info('ℹ️ 尚未偵測到本地 audio/ 語音包，將自動降級使用瀏覽器台灣國語語音。');
+          console.info('ℹ️ 部分本地 audio/ 語音包尚未生成（可執行 generate_audio.py 補齊），缺少時將自動降級。');
         }
       } catch (e) {
         console.info('ℹ️ 本機 file:// 模式或離線狀態，播放失敗時將自動切換為瀏覽器內建語音。');
@@ -1143,69 +1195,73 @@
     const DIALOGUES = {
       dialogue1: {
         title: "對話一（放假以前）",
-        fullText: "中明：國安，這次學校放假你有什麼計畫？國安：我還沒打算要做什麼，這次放假沒有上次放得那麼久，只放三天假，我不知道去哪裡比較好。中明：我覺得太魯閣不錯，有山又有河。國安：在哪裡？離台北遠不遠？中明：在花蓮，花蓮在台灣東部，離台北有點兒遠。你可以坐火車去，也可以開車去，差不多四個小時。國安：你去過嗎？中明：我小學六年級的時候去過，我很喜歡那裡。國安：那你打算去哪裡玩？中明：我想去合歡山，報紙上寫這幾天可能會下雪。國安：下雪！我還沒看過雪。合歡山在哪裡？中明：在臺灣的中部，日月潭也在附近。國安：日月潭很有名，我在書上看過，離合歡山近嗎？中明：不遠，我想去玩三天兩夜，先去日月潭，再去合歡山。國安：你記得多照一些相片給我看。",
         lines: [
-          { s: "中明", zh: "國安，這次學校放假你有什麼計畫？", py: "Guó'ān, zhè cì xuéxiào fàngjià nǐ yǒu shénme jìhuà?" },
-          { s: "國安", zh: "我還沒打算要做什麼，這次放假沒有上次放得那麼久，只放三天假，我不知道去哪裡比較好。", py: "Wǒ háiméi dǎsuàn yào zuò shénme, zhè cì fàngjià méiyǒu shàng cì fàng de nàme jiǔ, zhǐ fàng sān tiān jià, wǒ bù zhīdào qù nǎlǐ bǐjiào hǎo." },
-          { s: "中明", zh: "我覺得太魯閣不錯，有山又有河。", py: "Wǒ juéde Tàilǔgé búcuò, yǒu shān yòu yǒu hé." },
-          { s: "國安", zh: "在哪裡？離台北遠不遠？", py: "Zài nǎlǐ? Lí Táiběi yuǎn bù yuǎn?" },
-          { s: "中明", zh: "在花蓮，花蓮在台灣東部，離台北有點兒遠。你可以坐火車去，也可以開車去，差不多四個小時。", py: "Zài Huālián, Huālián zài Táiwān dōngbù, lí Táiběi yǒudiǎnr yuǎn. Nǐ kěyǐ zuò huǒchē qù, yě kěyǐ kāichē qù, chàbùduō sì ge xiǎoshí." },
-          { s: "國安", zh: "你去過嗎？", py: "Nǐ qù guò ma?" },
-          { s: "中明", zh: "我小學六年級的時候去過，我很喜歡那裡。", py: "Wǒ xiǎoxué liù niánjí de shíhòu qù guò, wǒ hěn xǐhuān nàlǐ." },
-          { s: "國安", zh: "那你打算去哪裡玩？", py: "Nà nǐ dǎsuàn qù nǎlǐ wán?" },
-          { s: "中明", zh: "我想去合歡山，報紙上寫這幾天可能會下雪。", py: "Wǒ xiǎng qù Héhuān Shān, bàozhǐ shàng xiě zhè jǐ tiān kěnéng huì xiàxuě." },
-          { s: "國安", zh: "下雪！我還沒看過雪。合歡山在哪裡？", py: "Xiàxuě! Wǒ háiméi kàn guò xuě. Héhuān Shān zài nǎlǐ?" },
-          { s: "中明", zh: "在臺灣的中部，日月潭也在附近。", py: "Zài Táiwān de zhōngbù, Rìyuè Tán yě zài fùjìn." },
-          { s: "國安", zh: "日月潭很有名，我在書上看過，離合歡山近嗎？", py: "Rìyuè Tán hěn yǒumíng, wǒ zài shū shàng kàn guò, lí Héhuān Shān jìn ma?" },
-          { s: "中明", zh: "不遠，我想去玩三天兩夜，先去日月潭，再去合歡山。", py: "Bù yuǎn, wǒ xiǎng qù wán sān tiān liǎng yè, xiān qù Rìyuè Tán, zài qù Héhuān Shān." },
-          { s: "國安", zh: "你記得多照一些相片給我看。", py: "Nǐ jìdé duō zhào yìxiē xiàngpiàn gěi wǒ kàn." }
+          { key: "d1_01", s: "中明", zh: "國安，這次學校放假你有什麼計畫？", py: "Guó'ān, zhè cì xuéxiào fàngjià nǐ yǒu shénme jìhuà?" },
+          { key: "d1_02", s: "國安", zh: "我還沒打算要做什麼，這次放假沒有上次放得那麼久，只放三天假，我不知道去哪裡比較好。", py: "Wǒ háiméi dǎsuàn yào zuò shénme, zhè cì fàngjià méiyǒu shàng cì fàng de nàme jiǔ, zhǐ fàng sān tiān jià, wǒ bù zhīdào qù nǎlǐ bǐjiào hǎo." },
+          { key: "d1_03", s: "中明", zh: "我覺得太魯閣不錯，有山又有河。", py: "Wǒ juéde Tàilǔgé búcuò, yǒu shān yòu yǒu hé." },
+          { key: "d1_04", s: "國安", zh: "在哪裡？離台北遠不遠？", py: "Zài nǎlǐ? Lí Táiběi yuǎn bù yuǎn?" },
+          { key: "d1_05", s: "中明", zh: "在花蓮，花蓮在台灣東部，離台北有點兒遠。你可以坐火車去，也可以開車去，差不多四個小時。", py: "Zài Huālián, Huālián zài Táiwān dōngbù, lí Táiběi yǒudiǎnr yuǎn. Nǐ kěyǐ zuò huǒchē qù, yě kěyǐ kāichē qù, chàbùduō sì ge xiǎoshí." },
+          { key: "d1_06", s: "國安", zh: "你去過嗎？", py: "Nǐ qù guò ma?" },
+          { key: "d1_07", s: "中明", zh: "我小學六年級的時候去過，我很喜歡那裡。", py: "Wǒ xiǎoxué liù niánjí de shíhòu qù guò, wǒ hěn xǐhuān nàlǐ." },
+          { key: "d1_08", s: "國安", zh: "那你打算去哪裡玩？", py: "Nà nǐ dǎsuàn qù nǎlǐ wán?" },
+          { key: "d1_09", s: "中明", zh: "我想去合歡山，報紙上寫這幾天可能會下雪。", py: "Wǒ xiǎng qù Héhuān Shān, bàozhǐ shàng xiě zhè jǐ tiān kěnéng huì xiàxuě." },
+          { key: "d1_10", s: "國安", zh: "下雪！我還沒看過雪。合歡山在哪裡？", py: "Xiàxuě! Wǒ háiméi kàn guò xuě. Héhuān Shān zài nǎlǐ?" },
+          { key: "d1_11", s: "中明", zh: "在臺灣的中部，日月潭也在附近。", py: "Zài Táiwān de zhōngbù, Rìyuè Tán yě zài fùjìn." },
+          { key: "d1_12", s: "國安", zh: "日月潭很有名，我在書上看過，離合歡山近嗎？", py: "Rìyuè Tán hěn yǒumíng, wǒ zài shū shàng kàn guò, lí Héhuān Shān jìn ma?" },
+          { key: "d1_13", s: "中明", zh: "不遠，我想去玩三天兩夜，先去日月潭，再去合歡山。", py: "Bù yuǎn, wǒ xiǎng qù wán sān tiān liǎng yè, xiān qù Rìyuè Tán, zài qù Héhuān Shān." },
+          { key: "d1_14", s: "國安", zh: "你記得多照一些相片給我看。", py: "Nǐ jìdé duō zhào yìxiē xiàngpiàn gěi wǒ kàn." }
         ]
       },
       dialogue2: {
         title: "對話二（放假以後）",
-        fullText: "中明：放假的時候，你去太魯閣了嗎？國安：我本來要去那裡，可是因為沒有車票了，所以後來決定去高雄玩。中明：高雄好玩嗎？國安：很好玩。我坐了三個半小時的火車，下了火車就坐捷運去西子灣了，那裡風景很漂亮。中明：你應該搭高鐵去，這樣更快，只需要一個半小時。國安：好，我下次一定要坐高鐵。你呢？這次旅行怎麼樣？中明：我玩得很開心，可是旅館的房間有點兒問題，浴室沒有水。國安：沒有水！那你怎麼洗澡？中明：後來我換了房間，旅館老闆說付一半的錢就好了。國安：合歡山下雪了嗎？冷不冷？中明：下雪了，很冷，風也很大，可是很好玩。你看，這是我照的相片。國安：你笑得好開心，風景真漂亮！",
         lines: [
-          { s: "中明", zh: "放假的時候，你去太魯閣了嗎？", py: "Fàngjià de shíhòu, nǐ qù Tàilǔgé le ma?" },
-          { s: "國安", zh: "我本來要去那裡，可是因為沒有車票了，所以後來決定去高雄玩。", py: "Wǒ běnlái yào qù nàlǐ, kěshì yīnwèi méiyǒu chēpiào le, suǒyǐ hòulái juédìng qù Gāoxióng wán." },
-          { s: "中明", zh: "高雄好玩嗎？", py: "Gāoxióng hǎowán ma?" },
-          { s: "國安", zh: "很好玩。我坐了三個半小時的火車，下了火車就坐捷運去西子灣了，那裡風景很漂亮。", py: "Hěn hǎowán. Wǒ zuò le sān ge bàn xiǎoshí de huǒchē, xià le huǒchē jiù zuò jiéyùn qù Xīzǐwān le, nàlǐ fēngjǐng hěn piàoliàng." },
-          { s: "中明", zh: "你應該搭高鐵去，這樣更快，只需要一個半小時。", py: "Nǐ yīnggāi dā gāotiě qù, zhèyàng gèng kuài, zhǐ xūyào yí ge bàn xiǎoshí." },
-          { s: "國安", zh: "好，我下次一定要坐高鐵。你呢？這次旅行怎麼樣？", py: "Hǎo, wǒ xià cì yídìng yào zuò gāotiě. Nǐ ne? Zhè cì lǚxíng zěnmeyàng?" },
-          { s: "中明", zh: "我玩得很開心，可是旅館的房間有點兒問題，浴室沒有水。", py: "Wǒ wán de hěn kāixīn, kěshì lǚguǎn de fángjiān yǒudiǎnr wèntí, yùshì méiyǒu shuǐ." },
-          { s: "國安", zh: "沒有水！那你怎麼洗澡？", py: "Méiyǒu shuǐ! Nà nǐ zěnme xǐzǎo?" },
-          { s: "中明", zh: "後來我換了房間，旅館老闆說付一半的錢就好了。", py: "Hòulái wǒ huàn le fángjiān, lǚguǎn lǎobǎn shuō fù yíbàn de qián jiù hǎo le." },
-          { s: "國安", zh: "合歡山下雪了嗎？冷不冷？", py: "Héhuān Shān xiàxuě le ma? Lěng bù lěng?" },
-          { s: "中明", zh: "下雪了，很冷，風也很大，可是很好玩。你看，這是我照的相片。", py: "Xiàxuě le, hěn lěng, fēng yě hěn dà, kěshì hěn hǎowán. Nǐ kàn, zhè shì wǒ zhào de xiàngpiàn." },
-          { s: "國安", zh: "你笑得好開心，風景真漂亮！", py: "Nǐ xiào de hǎo kāixīn, fēngjǐng zhēn piàoliàng!" }
+          { key: "d2_01", s: "中明", zh: "放假的時候，你去太魯閣了嗎？", py: "Fàngjià de shíhòu, nǐ qù Tàilǔgé le ma?" },
+          { key: "d2_02", s: "國安", zh: "我本來要去那裡，可是因為沒有車票了，所以後來決定去高雄玩。", py: "Wǒ běnlái yào qù nàlǐ, kěshì yīnwèi méiyǒu chēpiào le, suǒyǐ hòulái juédìng qù Gāoxióng wán." },
+          { key: "d2_03", s: "中明", zh: "高雄好玩嗎？", py: "Gāoxióng hǎowán ma?" },
+          { key: "d2_04", s: "國安", zh: "很好玩。我坐了三個半小時的火車，下了火車就坐捷運去西子灣了，那裡風景很漂亮。", py: "Hěn hǎowán. Wǒ zuò le sān ge bàn xiǎoshí de huǒchē, xià le huǒchē jiù zuò jiéyùn qù Xīzǐwān le, nàlǐ fēngjǐng hěn piàoliàng." },
+          { key: "d2_05", s: "中明", zh: "你應該搭高鐵去，這樣更快，只需要一個半小時。", py: "Nǐ yīnggāi dā gāotiě qù, zhèyàng gèng kuài, zhǐ xūyào yí ge bàn xiǎoshí." },
+          { key: "d2_06", s: "國安", zh: "好，我下次一定要坐高鐵。你呢？這次旅行怎麼樣？", py: "Hǎo, wǒ xià cì yídìng yào zuò gāotiě. Nǐ ne? Zhè cì lǚxíng zěnmeyàng?" },
+          { key: "d2_07", s: "中明", zh: "我玩得很開心，可是旅館的房間有點兒問題，浴室沒有水。", py: "Wǒ wán de hěn kāixīn, kěshì lǚguǎn de fángjiān yǒudiǎnr wèntí, yùshì méiyǒu shuǐ." },
+          { key: "d2_08", s: "國安", zh: "沒有水！那你怎麼洗澡？", py: "Méiyǒu shuǐ! Nà nǐ zěnme xǐzǎo?" },
+          { key: "d2_09", s: "中明", zh: "後來我換了房間，旅館老闆說付一半的錢就好了。", py: "Hòulái wǒ huàn le fángjiān, lǚguǎn lǎobǎn shuō fù yíbàn de qián jiù hǎo le." },
+          { key: "d2_10", s: "國安", zh: "合歡山下雪了嗎？冷不冷？", py: "Héhuān Shān xiàxuě le ma? Lěng bù lěng?" },
+          { key: "d2_11", s: "中明", zh: "下雪了，很冷，風也很大，可是很好玩。你看，這是我照的相片。", py: "Xiàxuě le, hěn lěng, fēng yě hěn dà, kěshì hěn hǎowán. Nǐ kàn, zhè shì wǒ zhào de xiàngpiàn." },
+          { key: "d2_12", s: "國安", zh: "你笑得好開心，風景真漂亮！", py: "Nǐ xiào de hǎo kāixīn, fēngjǐng zhēn piàoliàng!" }
         ]
       }
     };
 
+    // 供 UI 字幕與純語音備援分別使用（備援朗讀不含發言人名字）
     const COMIC_PAGES = [
       {
         src: "1.jpg",
         key: "comic_page1",
-        text: "中明：國安，這次學校放假你有什麼計畫？國安：我還沒打算要做什麼，這次放假沒有上次放得那麼久，只放三天假，我不知道去哪裡比較好。中明：我覺得太魯閣不錯，有山又有河。國安：在哪裡？離台北遠不遠？中明：在花蓮，花蓮在台灣東部，離台北有點兒遠。你可以坐火車去，也可以開車去，差不多四個小時。國安：你去過嗎？中明：我小學六年級的時候去過，我很喜歡那裡。"
+        text: "中明：國安，這次學校放假你有什麼計畫？國安：我還沒打算要做什麼，這次放假沒有上次放得那麼久，只放三天假，我不知道去哪裡比較好。中明：我覺得太魯閣不錯，有山又有河。國安：在哪裡？離台北遠不遠？中明：在花蓮，花蓮在台灣東部，離台北有點兒遠。你可以坐火車去，也可以開車去，差不多四個小時。國安：你去過嗎？中明：我小學六年級的時候去過，我很喜歡那裡。",
+        spokenText: "國安，這次學校放假你有什麼計畫？我還沒打算要做什麼，這次放假沒有上次放得那麼久，只放三天假，我不知道去哪裡比較好。我覺得太魯閣不錯，有山又有河。在哪裡？離台北遠不遠？在花蓮，花蓮在台灣東部，離台北有點兒遠。你可以坐火車去，也可以開車去，差不多四個小時。你去過嗎？我小學六年級的時候去過，我很喜歡那裡。"
       },
       {
         src: "2.jpg",
         key: "comic_page2",
-        text: "國安：那你打算去哪裡玩？中明：我想去合歡山，報紙上寫這幾天可能會下雪。國安：下雪！我還沒看過雪。合歡山在哪裡？中明：在臺灣的中部，日月潭也在附近。國安：日月潭很有名，我在書上看過，離合歡山近嗎？中明：不遠，我想去玩三天兩夜，先去日月潭，再去合歡山。國安：你記得多照一些相片給我看。"
+        text: "國安：那你打算去哪裡玩？中明：我想去合歡山，報紙上寫這幾天可能會下雪。國安：下雪！我還沒看過雪。合歡山在哪裡？中明：在臺灣的中部，日月潭也在附近。國安：日月潭很有名，我在書上看過，離合歡山近嗎？中明：不遠，我想去玩三天兩夜，先去日月潭，再去合歡山。國安：你記得多照一些相片給我看。",
+        spokenText: "那你打算去哪裡玩？我想去合歡山，報紙上寫這幾天可能會下雪。下雪！我還沒看過雪。合歡山在哪裡？在臺灣的中部，日月潭也在附近。日月潭很有名，我在書上看過，離合歡山近嗎？不遠，我想去玩三天兩夜，先去日月潭，再去合歡山。你記得多照一些相片給我看。"
       },
       {
         src: "3.jpg",
         key: "comic_page3",
-        text: "中明：放假的時候，你去太魯閣了嗎？國安：我本來要去那裡，可是因為沒有車票了，所以後來決定去高雄玩。中明：高雄好玩嗎？國安：很好玩。我坐了三個半小時的火車，下了火車就坐捷運去西子灣了，那裡風景很漂亮。中明：你應該搭高鐵去，這樣更快，只需要一個半小時。國安：好，我下次一定要坐高鐵。你呢？這次旅行怎麼樣？"
+        text: "中明：放假的時候，你去太魯閣了嗎？國安：我本來要去那裡，可是因為沒有車票了，所以後來決定去高雄玩。中明：高雄好玩嗎？國安：很好玩。我坐了三個半小時的火車，下了火車就坐捷運去西子灣了，那裡風景很漂亮。中明：你應該搭高鐵去，這樣更快，只需要一個半小時。國安：好，我下次一定要坐高鐵。你呢？這次旅行怎麼樣？",
+        spokenText: "放假的時候，你去太魯閣了嗎？我本來要去那裡，可是因為沒有車票了，所以後來決定去高雄玩。高雄好玩嗎？很好玩。我坐了三個半小時的火車，下了火車就坐捷運去西子灣了，那裡風景很漂亮。你應該搭高鐵去，這樣更快，只需要一個半小時。好，我下次一定要坐高鐵。你呢？這次旅行怎麼樣？"
       },
       {
         src: "4.jpg",
         key: "comic_page4",
-        text: "中明：我玩得很開心，可是旅館的房間有點兒問題，浴室沒有水。國安：沒有水！那你怎麼洗澡？中明：後來我換了房間，旅館老闆說付一半的錢就好了。"
+        text: "中明：我玩得很開心，可是旅館的房間有點兒問題，浴室沒有水。國安：沒有水！那你怎麼洗澡？中明：後來我換了房間，旅館老闆說付一半的錢就好了。",
+        spokenText: "我玩得很開心，可是旅館的房間有點兒問題，浴室沒有水。沒有水！那你怎麼洗澡？後來我換了房間，旅館老闆說付一半的錢就好了。"
       },
       {
         src: "5.jpg",
         key: "comic_page5",
-        text: "國安：合歡山下雪了嗎？冷不冷？中明：下雪了，很冷，風也很大，可是很好玩。你看，這是我照的相片。國安：你笑得好開心，風景真漂亮！"
+        text: "國安：合歡山下雪了嗎？冷不冷？中明：下雪了，很冷，風也很大，可是很好玩。你看，這是我照的相片。國安：你笑得好開心，風景真漂亮！",
+        spokenText: "合歡山下雪了嗎？冷不冷？下雪了，很冷，風也很大，可是很好玩。你看，這是我照的相片。你笑得好開心，風景真漂亮！"
       }
     ];
 
@@ -1273,7 +1329,7 @@
       }
     ];
 
-    // 全部 49 個生詞（與 generate_audio.py 的 v01 ~ v49 完全一一對應）
+    // 全部 49 個生詞（與 generate_audio.py 的 v01 ~ v49 及 v01_ex ~ v49_ex 完全對應）
     const VOCAB_BANK = [
       { id: "v01", zh: "旅行",     py: "lǚxíng",        pos: "Vi",    en: "to travel; to take a trip",               ex: "我喜歡去旅行，因為可以認識很多有趣的人。" },
       { id: "v02", zh: "放假",     py: "fàngjià",       pos: "V-sep", en: "to have a holiday or vacation",           ex: "下個月放四天假，我打算帶家人去日本玩。" },
@@ -1462,14 +1518,14 @@
       }
     ];
 
-    // 閱讀短文〈介紹台灣〉
+    // 閱讀短文〈介紹台灣〉（對應 reading_s1 ~ reading_s6）
     const READING_DATA = [
-      { zh: "台灣四邊都是海，西邊有中國大陸、南邊有菲律賓；夏天沒有菲律賓那麼熱，冬天沒有中國北部那麼冷。", py: "Táiwān sì biān dōu shì hǎi, xī biān yǒu Zhōngguó Dàlù, nán biān yǒu Fēilǜbīn; xiàtiān méiyǒu Fēilǜbīn nàme rè, dōngtiān méiyǒu Zhōngguó běibù nàme lěng.", en: "Taiwan is surrounded by sea, with Mainland China to the west and the Philippines to the south; summer isn't as hot as the Philippines, and winter isn't as cold as northern China." },
-      { zh: "台灣不大，比荷蘭小一點兒，從北到南只有三百八十五公里，但是有山、有海，風景漂亮的地方很多，而且交通很方便。", py: "Táiwān bú dà, bǐ Hélán xiǎo yìdiǎnr, cóng běi dào nán zhǐyǒu sānbǎi bāshíwǔ gōnglǐ, dànshì yǒu shān, yǒu hǎi, fēngjǐng piàoliàng de dìfāng hěn duō, érqiě jiāotōng hěn fāngbiàn.", en: "Taiwan is not big, a bit smaller than the Netherlands—only 385 km from north to south—but has mountains, sea, great scenery, and convenient transportation." },
-      { zh: "從山上到海邊不需要太多時間，有的外國人覺得這樣很有意思。", py: "Cóng shān shàng dào hǎibiān bù xūyào tài duō shíjiān, yǒu de wàiguó rén juéde zhèyàng hěn yǒuyìsi.", en: "It doesn't take much time to get from the mountains to the sea, which some foreigners find very interesting." },
-      { zh: "台灣最有名的城市是台北，台北的捷運又方便又乾淨，搭捷運上班、上學的人很多，來旅行的人也很喜歡搭台北的捷運。", py: "Táiwān zuì yǒumíng de chéngshì shì Táiběi, Táiběi de jiéyùn yòu fāngbiàn yòu gānjìng, dā jiéyùn shàngbān, shàngxué de rén hěn duō, lái lǚxíng de rén yě hěn xǐhuān dā Táiběi de jiéyùn.", en: "The most famous city in Taiwan is Taipei. Its MRT is convenient and clean, loved by commuters and tourists alike." },
-      { zh: "每年有很多外國人到台灣來旅行，他們喜歡去夜市，因為那裡的食物跟飲料非常多，也很熱鬧，還可以玩很多好玩的遊戲。", py: "Měi nián yǒu hěn duō wàiguó rén dào Táiwān lái lǚxíng, tāmen xǐhuān qù yèshì, yīnwèi nàlǐ de shíwù gēn yǐnliào fēicháng duō, yě hěn rènào, hái kěyǐ wán hěn duō hǎowán de yóuxì.", en: "Every year many foreigners visit Taiwan and love night markets for the food, drinks, lively atmosphere, and fun games." },
-      { zh: "最有名的食物是小籠包、牛肉麵跟珍珠奶茶，台灣人喜歡，很多外國人也很喜歡。", py: "Zuì yǒumíng de shíwù shì xiǎolóngbāo, niúròu miàn gēn zhēnzhū nǎichá, Táiwān rén xǐhuān, hěn duō wàiguó rén yě hěn xǐhuān.", en: "The most famous foods are xiaolongbao, beef noodles, and bubble milk tea, loved by both Taiwanese and foreigners." }
+      { key: "reading_s1", zh: "台灣四邊都是海，西邊有中國大陸、南邊有菲律賓；夏天沒有菲律賓那麼熱，冬天沒有中國北部那麼冷。", py: "Táiwān sì biān dōu shì hǎi, xī biān yǒu Zhōngguó Dàlù, nán biān yǒu Fēilǜbīn; xiàtiān méiyǒu Fēilǜbīn nàme rè, dōngtiān méiyǒu Zhōngguó běibù nàme lěng.", en: "Taiwan is surrounded by sea, with Mainland China to the west and the Philippines to the south; summer isn't as hot as the Philippines, and winter isn't as cold as northern China." },
+      { key: "reading_s2", zh: "台灣不大，比荷蘭小一點兒，從北到南只有三百八十五公里，但是有山、有海，風景漂亮的地方很多，而且交通很方便。", py: "Táiwān bú dà, bǐ Hélán xiǎo yìdiǎnr, cóng běi dào nán zhǐyǒu sānbǎi bāshíwǔ gōnglǐ, dànshì yǒu shān, yǒu hǎi, fēngjǐng piàoliàng de dìfāng hěn duō, érqiě jiāotōng hěn fāngbiàn.", en: "Taiwan is not big, a bit smaller than the Netherlands—only 385 km from north to south—but has mountains, sea, great scenery, and convenient transportation." },
+      { key: "reading_s3", zh: "從山上到海邊不需要太多時間，有的外國人覺得這樣很有意思。", py: "Cóng shān shàng dào hǎibiān bù xūyào tài duō shíjiān, yǒu de wàiguó rén juéde zhèyàng hěn yǒuyìsi.", en: "It doesn't take much time to get from the mountains to the sea, which some foreigners find very interesting." },
+      { key: "reading_s4", zh: "台灣最有名的城市是台北，台北的捷運又方便又乾淨，搭捷運上班、上學的人很多，來旅行的人也很喜歡搭台北的捷運。", py: "Táiwān zuì yǒumíng de chéngshì shì Táiběi, Táiběi de jiéyùn yòu fāngbiàn yòu gānjìng, dā jiéyùn shàngbān, shàngxué de rén hěn duō, lái lǚxíng de rén yě hěn xǐhuān dā Táiběi de jiéyùn.", en: "The most famous city in Taiwan is Taipei. Its MRT is convenient and clean, loved by commuters and tourists alike." },
+      { key: "reading_s5", zh: "每年有很多外國人到台灣來旅行，他們喜歡去夜市，因為那裡的食物跟飲料非常多，也很熱鬧，還可以玩很多好玩的遊戲。", py: "Měi nián yǒu hěn duō wàiguó rén dào Táiwān lái lǚxíng, tāmen xǐhuān qù yèshì, yīnwèi nàlǐ de shíwù gēn yǐnliào fēicháng duō, yě hěn rènào, hái kěyǐ wán hěn duō hǎowán de yóuxì.", en: "Every year many foreigners visit Taiwan and love night markets for the food, drinks, lively atmosphere, and fun games." },
+      { key: "reading_s6", zh: "最有名的食物是小籠包、牛肉麵跟珍珠奶茶，台灣人喜歡，很多外國人也很喜歡。", py: "Zuì yǒumíng de shíwù shì xiǎolóngbāo, niúròu miàn gēn zhēnzhū nǎichá, Táiwān rén xǐhuān, hěn duō wàiguó rén yě hěn xǐhuān.", en: "The most famous foods are xiaolongbao, beef noodles, and bubble milk tea, loved by both Taiwanese and foreigners." }
     ];
 
     const READING_TF_ITEMS = [
@@ -1489,23 +1545,23 @@
       ["最有名的食物是", "小籠包、", "牛肉麵", "跟珍珠奶茶。"]
     ];
 
-    // 遊戲 4：句子重組題庫（融合對話、生詞例句、語法例句）
+    // 遊戲 4：句子重組題庫（對應 scr_01 ~ scr_15，融合對話、生詞例句、語法例句）
     const SCRAMBLE_BANK = [
-      ["這次學校放假", "你有什麼", "計畫？"],
-      ["這次放假", "沒有上次", "放得那麼久。"],
-      ["我覺得", "太魯閣不錯，", "有山又有河。"],
-      ["花蓮", "離台北", "有點兒遠。"],
-      ["我小學六年級", "的時候", "去過那裡。"],
-      ["報紙上寫", "這幾天", "可能會下雪。"],
-      ["我本來要去那裡，", "可是", "沒有車票了。"],
-      ["下了火車", "就坐捷運", "去西子灣了。"],
-      ["你應該", "搭高鐵去，", "這樣更快。"],
-      ["後來", "我換了房間，", "付一半的錢就好。"],
-      ["你笑得", "好開心，", "風景真漂亮！"],
-      ["我寫書法", "寫得沒有", "老師那麼好。"],
-      ["台灣夏天", "沒有菲律賓", "那麼熱。"],
-      ["我洗了澡", "就睡覺了。"],
-      ["搭捷運", "上班、上學", "的人很多。"]
+      { key: "scr_01", tokens: ["這次學校放假", "你有什麼", "計畫？"] },
+      { key: "scr_02", tokens: ["這次放假", "沒有上次", "放得那麼久。"] },
+      { key: "scr_03", tokens: ["我覺得", "太魯閣不錯，", "有山又有河。"] },
+      { key: "scr_04", tokens: ["花蓮", "離台北", "有點兒遠。"] },
+      { key: "scr_05", tokens: ["我小學六年級", "的時候", "去過那裡。"] },
+      { key: "scr_06", tokens: ["報紙上寫", "這幾天", "可能會下雪。"] },
+      { key: "scr_07", tokens: ["我本來要去那裡，", "可是", "沒有車票了。"] },
+      { key: "scr_08", tokens: ["下了火車", "就坐捷運", "去西子灣了。"] },
+      { key: "scr_09", tokens: ["你應該", "搭高鐵去，", "這樣更快。"] },
+      { key: "scr_10", tokens: ["後來", "我換了房間，", "付一半的錢就好。"] },
+      { key: "scr_11", tokens: ["你笑得", "好開心，", "風景真漂亮！"] },
+      { key: "scr_12", tokens: ["我寫書法", "寫得沒有", "老師那麼好。"] },
+      { key: "scr_13", tokens: ["台灣夏天", "沒有菲律賓", "那麼熱。"] },
+      { key: "scr_14", tokens: ["我洗了澡", "就睡覺了。"] },
+      { key: "scr_15", tokens: ["搭捷運", "上班、上學", "的人很多。"] }
     ];
 
     /* =====================================================================
@@ -1743,7 +1799,6 @@
         triggerPetJump('美食不夠 2 份，再去練習答題賺美食吧！');
         return;
       }
-      // 扣除 2 份美食
       let need = 2;
       for (const k of ['boba', 'dumpling', 'noodle']) {
         while (need > 0 && petState.food[k] > 0) {
@@ -1764,7 +1819,7 @@
     }
 
     /* =====================================================================
-     * 5. 模組 1：📖 漫畫翻頁與朗讀
+     * 5. 模組 1：📖 漫畫翻頁與朗讀（指向雙男聲拼接的 comic_page1~5.mp3）
      * ===================================================================== */
     let currentComicIndex = 0;
 
@@ -1803,16 +1858,16 @@
 
     function togglePlayComicPage() {
       const page = COMIC_PAGES[currentComicIndex];
-      playLessonAudio(page.key, page.text, {
-        voice: FOUNDRY_TTS_CONFIG.voiceMale,
+      playLessonAudio(page.key, page.spokenText, {
+        voice: FOUNDRY_TTS_CONFIG.voiceZhongming,
         onStateChange: updateComicPlayBtn
       });
     }
 
     function replayComicPage() {
       const page = COMIC_PAGES[currentComicIndex];
-      playLessonAudio(page.key, page.text, {
-        voice: FOUNDRY_TTS_CONFIG.voiceMale,
+      playLessonAudio(page.key, page.spokenText, {
+        voice: FOUNDRY_TTS_CONFIG.voiceZhongming,
         forceRestart: true,
         onStateChange: updateComicPlayBtn
       });
@@ -1874,21 +1929,38 @@
       renderDialogueScript();
     }
 
+    function getDialogueSpokenText(id) {
+      return DIALOGUES[id].lines.map(l => l.zh).join('');
+    }
+
     function togglePlayDialogue() {
-      const d = DIALOGUES[currentDialogueId];
-      playLessonAudio(currentDialogueId, d.fullText, {
+      playLessonAudio(currentDialogueId, getDialogueSpokenText(currentDialogueId), {
+        voice: FOUNDRY_TTS_CONFIG.voiceZhongming,
         onStateChange: updateDlgPlayBtn,
         onProgress: updateDialogueProgressUI
       });
     }
 
     function replayDialogue() {
-      const d = DIALOGUES[currentDialogueId];
-      playLessonAudio(currentDialogueId, d.fullText, {
+      playLessonAudio(currentDialogueId, getDialogueSpokenText(currentDialogueId), {
+        voice: FOUNDRY_TTS_CONFIG.voiceZhongming,
         forceRestart: true,
         onStateChange: updateDlgPlayBtn,
         onProgress: updateDialogueProgressUI
       });
+    }
+
+    /**
+     * 播放隱藏對話文字中「指定單句」的本地語音檔（d1_01~d1_14 / d2_01~d2_12），對應中明/國安各自聲線
+     */
+    function playDialogueLine(dlgId, lineIdx) {
+      const dlg = DIALOGUES[dlgId];
+      if (!dlg || !dlg.lines[lineIdx]) return;
+      const line = dlg.lines[lineIdx];
+      const charVoice = line.s === '中明'
+        ? FOUNDRY_TTS_CONFIG.voiceZhongming
+        : FOUNDRY_TTS_CONFIG.voiceGuoan;
+      playLessonAudio(line.key, line.zh, { voice: charVoice });
     }
 
     function toggleDialogueScript() {
@@ -1909,14 +1981,14 @@
       const box = document.getElementById('dlg-script-box');
       if (!box) return;
       const d = DIALOGUES[currentDialogueId];
-      box.innerHTML = d.lines.map(line => `
+      box.innerHTML = d.lines.map((line, idx) => `
         <div class="flex gap-2.5 items-start">
           <span class="shrink-0 px-2 py-0.5 rounded-lg text-xs font-bold ${line.s === '中明' ? 'bg-teal-100 text-teal-800' : 'bg-amber-100 text-amber-800'}">${line.s}</span>
           <div class="flex-1">
             <p class="text-slate-800 font-medium">${line.zh}</p>
             ${isDlgPinyinVisible ? `<p class="text-xs text-[#0F766E] mt-0.5">${line.py}</p>` : ''}
           </div>
-          <button onclick="playLessonAudio(null, '${line.zh.replace(/'/g, '')}')" class="shrink-0 text-xs p-1.5 rounded-lg hover:bg-white text-slate-500 hover:text-[#0F766E]" title="朗讀這一句">🔊</button>
+          <button onclick="playDialogueLine('${currentDialogueId}', ${idx})" class="shrink-0 text-xs p-1.5 rounded-lg hover:bg-white text-slate-500 hover:text-[#0F766E]" title="朗讀這一句">🔊</button>
         </div>
       `).join('');
     }
@@ -2066,7 +2138,7 @@
 
     function playCurrentFlipExample() {
       const w = flipDeck[flipIdx];
-      playLessonAudio(null, w.ex);
+      playLessonAudio(`${w.id}_ex`, w.ex);
     }
 
     // 點擊選擇題
@@ -2240,15 +2312,21 @@
       loadTwoQuestionsForActiveGrammar();
     }
 
+    function playGrammarExample(gIdx, exIdx) {
+      const g = GRAMMAR_POINTS[gIdx];
+      if (!g || !g.examples[exIdx]) return;
+      playLessonAudio(`${g.id}_ex${exIdx + 1}`, g.examples[exIdx]);
+    }
+
     function loadTwoQuestionsForActiveGrammar() {
       const g = GRAMMAR_POINTS[activeGrammarIdx];
       const st = grammarState[activeGrammarIdx];
 
       document.getElementById('grammar-pattern-title').textContent = g.title;
       document.getElementById('grammar-pattern-desc').textContent = g.desc;
-      document.getElementById('grammar-examples').innerHTML = g.examples.map(ex => `
+      document.getElementById('grammar-examples').innerHTML = g.examples.map((ex, exIdx) => `
         <div class="flex items-center gap-2 text-xs text-slate-700">
-          <button onclick="playLessonAudio(null, '${ex}')" class="px-2 py-0.5 rounded bg-white border border-teal-200 text-[#0F766E] font-bold">🔊</button>
+          <button onclick="playGrammarExample(${activeGrammarIdx}, ${exIdx})" class="px-2 py-0.5 rounded bg-white border border-teal-200 text-[#0F766E] font-bold">🔊</button>
           <span>${ex}</span>
         </div>
       `).join('');
@@ -2337,7 +2415,6 @@
         st.cursor += 2;
         document.getElementById('grammar-mastery-badge').textContent = `已掌握：${st.mastered} / 10`;
         rewardRandomFood('2 題全對！');
-        // 1.3 秒後自動換 2 題新題目
         setTimeout(() => {
           if (grammarState[activeGrammarIdx].checked) {
             loadNextTwoGrammarQuestions();
@@ -2392,6 +2469,12 @@
       playLessonAudio('reading', full, { forceRestart: true, onStateChange: updateReadingPlayBtn });
     }
 
+    function playReadingSentence(idx) {
+      const item = READING_DATA[idx];
+      if (!item) return;
+      playLessonAudio(item.key, item.zh);
+    }
+
     function toggleReadingPinyin() {
       readingShowPinyin = !readingShowPinyin;
       document.getElementById('reading-py-btn').classList.toggle('bg-teal-50', readingShowPinyin);
@@ -2409,8 +2492,8 @@
     function renderReadingText() {
       const box = document.getElementById('reading-sentences');
       if (!box) return;
-      box.innerHTML = READING_DATA.map(item => `
-        <div onclick="playLessonAudio(null, '${item.zh}')" class="p-3.5 rounded-2xl border border-stone-100 bg-stone-50/70 hover:bg-teal-50/50 hover:border-teal-200 transition cursor-pointer">
+      box.innerHTML = READING_DATA.map((item, idx) => `
+        <div onclick="playReadingSentence(${idx})" class="p-3.5 rounded-2xl border border-stone-100 bg-stone-50/70 hover:bg-teal-50/50 hover:border-teal-200 transition cursor-pointer">
           <div class="flex items-start gap-2.5">
             <span class="text-sm mt-0.5 text-[#0F766E]">🔊</span>
             <div class="space-y-1 flex-1">
@@ -2545,7 +2628,6 @@
       { name: "新竹內灣", icon: "🌬️", q: "今天 _____ 很大，也有點冷。", opts: ["風", "夜", "份", "年"], ans: 0 },
       { name: "桃園機場", icon: "✈️", q: "「洗了澡， _____ 睡覺了。」空格填什麼？", opts: ["就", "更", "離", "份"], ans: 0 }
     ];
-    // 環狀 4x4 格子映射（順時針外圈 12 格）
     const MONO_RING_GRID_MAP = [
       0,  1,  2,  3,
       11, -1, -1, 4,
@@ -2600,7 +2682,7 @@
       const steps = Math.floor(Math.random() * 6) + 1;
       monoDice = steps;
       monoHours = Math.max(0, monoHours - steps * 2);
-      if (monoHours === 0) monoHours = 72; // 續圈重新計算三天兩夜
+      if (monoHours === 0) monoHours = 72;
       let moved = 0;
       const timer = setInterval(() => {
         monoPos = (monoPos + 1) % MONO_STOPS.length;
@@ -2644,9 +2726,10 @@
       document.getElementById('mono-money').textContent = monoMoney;
     }
 
-    /* --- 遊戲 2：「跟友美去旅行」戀愛旅行規劃師 --- */
+    /* --- 遊戲 2：「跟友美去旅行」戀愛旅行規劃師（對應 yumi_01 ~ yumi_05） --- */
     const YUMI_STAGES = [
       {
+        key: "yumi_01",
         title: "第 1 站：什麼時候去旅行？",
         prompt: "友美說：「我這次學校只放三天假，我們應該去幾天？」",
         opts: [
@@ -2655,6 +2738,7 @@
         ]
       },
       {
+        key: "yumi_02",
         title: "第 2 站：去哪裡玩比較好？",
         prompt: "友美說：「我怕冷，想去沒有合歡山那麼冷、離台北比較近的地方。」",
         opts: [
@@ -2663,6 +2747,7 @@
         ]
       },
       {
+        key: "yumi_03",
         title: "第 3 站：怎麼去高雄？",
         prompt: "友美說：「坐火車要三個半小時，有沒有更快的方法？」",
         opts: [
@@ -2671,6 +2756,7 @@
         ]
       },
       {
+        key: "yumi_04",
         title: "第 4 站：旅館浴室沒有水！",
         prompt: "糟糕！房間的浴室突然沒有水，你怎麼辦？",
         opts: [
@@ -2679,6 +2765,7 @@
         ]
       },
       {
+        key: "yumi_05",
         title: "第 5 站：去夜市吃什麼？",
         prompt: "友美說：「我想吃台灣最有名的食物和飲料！」",
         opts: [
@@ -2688,6 +2775,12 @@
       }
     ];
     let yumiIdx = 0, yumiHearts = 50;
+
+    function playYumiPrompt(stageIdx) {
+      const st = YUMI_STAGES[stageIdx];
+      if (!st) return;
+      playLessonAudio(st.key, st.prompt);
+    }
 
     function initYumiGame() {
       yumiIdx = 0; yumiHearts = 50;
@@ -2721,7 +2814,7 @@
           <div class="text-xs font-black text-rose-600">${st.title}</div>
           <div class="flex items-start gap-2">
             <p class="text-base font-bold text-slate-900 flex-1">${st.prompt}</p>
-            <button onclick="playLessonAudio(null, '${st.prompt}')" class="p-1.5 rounded-lg bg-white border border-rose-200 text-xs">🔊</button>
+            <button onclick="playYumiPrompt(${yumiIdx})" class="p-1.5 rounded-lg bg-white border border-rose-200 text-xs">🔊</button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
             ${st.opts.map((o, i) => `
@@ -2746,13 +2839,35 @@
       }, 1200);
     }
 
-    /* --- 遊戲 3：夜市套圈圈 & 賓果連線（無老闆提示，課堂造句） --- */
-    const RING_WORD_POOL = [
-      "小籠包", "牛肉麵", "珍珠奶茶", "高鐵", "火車", "捷運",
-      "夜市", "旅行", "放假", "計畫", "報紙", "下雪",
-      "下雨", "洗澡", "換房間", "照相", "風景", "外國人"
-    ];
+    /* --- 遊戲 3：夜市套圈圈 & 賓果連線（直接對齊本地 MP3 或重用 vXX） --- */
+    const RING_WORD_KEYS = {
+      "小籠包":   "ring_01",
+      "牛肉麵":   "ring_02",
+      "珍珠奶茶": "ring_03",
+      "高鐵":     "ring_04",
+      "火車":     "ring_05",
+      "捷運":     "ring_06",
+      "夜市":     "v47",
+      "旅行":     "v01",
+      "放假":     "v02",
+      "計畫":     "v03",
+      "報紙":     "v18",
+      "下雪":     "v20",
+      "下雨":     "v22",
+      "洗澡":     "v32",
+      "換房間":   "ring_07",
+      "照相":     "ring_08",
+      "風景":     "ring_09",
+      "外國人":   "ring_10"
+    };
+    const RING_WORD_POOL = Object.keys(RING_WORD_KEYS);
     let ringBoard = [], ringHit = [], ringAimIdx = 0, ringTimer = null, ringAimRunning = true;
+
+    function playRingWord(cellIdx) {
+      const word = ringBoard[cellIdx];
+      if (!word) return;
+      playLessonAudio(RING_WORD_KEYS[word] || null, word);
+    }
 
     function initRingGame() {
       ringBoard = shuffleArray(RING_WORD_POOL).slice(0, 9);
@@ -2822,21 +2937,27 @@
 
     function hitRingCell(idx) {
       ringHit[idx] = true;
-      playLessonAudio(null, ringBoard[idx]);
+      playRingWord(idx);
       const winLine = getWinningLine();
       renderRingGrid(winLine);
       if (winLine.length === 3) {
         stopRingAutoAim();
         const banner = document.getElementById('ring-bingo-banner');
         document.getElementById('ring-bingo-words').innerHTML = winLine.map(i => `
-          <button onclick="playLessonAudio(null, '${ringBoard[i]}')" class="px-4 py-2 rounded-full bg-white border-2 border-amber-400 text-amber-900 font-black text-sm hover:bg-amber-100">🔊 ${ringBoard[i]}</button>
+          <button onclick="playRingWord(${i})" class="px-4 py-2 rounded-full bg-white border-2 border-amber-400 text-amber-900 font-black text-sm hover:bg-amber-100">🔊 ${ringBoard[i]}</button>
         `).join('');
         banner.classList.remove('hidden');
       }
     }
 
-    /* --- 遊戲 4：句子重組（隨機抽出對話、生詞、語法例句） --- */
+    /* --- 遊戲 4：句子重組（對應 scr_01 ~ scr_15） --- */
     let scrDeck = [], scrIdx = 0, scrSelected = [], scrPool = [];
+
+    function playScramblePrompt() {
+      const item = scrDeck[scrIdx];
+      if (!item) return;
+      playLessonAudio(item.key, item.tokens.join(''));
+    }
 
     function initScrambleGame() {
       scrDeck = shuffleArray(SCRAMBLE_BANK);
@@ -2856,7 +2977,7 @@
         `;
         return;
       }
-      const target = scrDeck[scrIdx];
+      const target = scrDeck[scrIdx].tokens;
       scrSelected = [];
       scrPool = shuffleArray(target.map((t, i) => ({ id: i, text: t })));
       document.getElementById('scr-progress').textContent = `第 ${scrIdx + 1} / ${scrDeck.length} 題`;
@@ -2864,12 +2985,11 @@
     }
 
     function renderScrambleUI() {
-      const targetStr = scrDeck[scrIdx].join('');
       const box = document.getElementById('scramble-area');
       if (!box) return;
       box.innerHTML = `
         <div class="flex items-center gap-2">
-          <button onclick="playLessonAudio(null, '${targetStr}')" class="px-3.5 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-[#0F766E] text-xs font-bold">🔊 聽提示</button>
+          <button onclick="playScramblePrompt()" class="px-3.5 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-[#0F766E] text-xs font-bold">🔊 聽提示</button>
         </div>
         <div class="min-h-[56px] p-3.5 rounded-2xl bg-stone-50 border-2 border-dashed border-stone-300 flex flex-wrap gap-2 items-center">
           ${scrSelected.length ? scrSelected.map((tok, i) => `<button onclick="unpickScr(${i})" class="px-3.5 py-2 rounded-xl bg-[#0F766E] text-white text-sm font-bold shadow-sm">${tok.text}</button>`).join('') : `<span class="text-xs text-slate-400">點下面的卡片排出正確句子...</span>`}
@@ -2888,7 +3008,7 @@
     function pickScr(i) { scrSelected.push(scrPool.splice(i, 1)[0]); renderScrambleUI(); }
     function unpickScr(i) { scrPool.push(scrSelected.splice(i, 1)[0]); renderScrambleUI(); }
     function checkScramble() {
-      const target = scrDeck[scrIdx].join('');
+      const target = scrDeck[scrIdx].tokens.join('');
       const guess = scrSelected.map(t => t.text).join('');
       const fb = document.getElementById('scr-fb');
       if (guess === target) {
