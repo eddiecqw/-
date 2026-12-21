@@ -100,16 +100,53 @@
       z-index: 5;
     }
 
-    /* 夜市套圈圈動態準星高亮 */
-    .ring-aim {
-      box-shadow: 0 0 0 4px #F59E0B, 0 0 18px rgba(245, 158, 11, 0.55);
-      transform: scale(1.04);
+    /* 賓果連線（雙人對決 Tic-Tac-Toe）動態準星與連線高亮 */
+    .ring-aim-o {
+      box-shadow: 0 0 0 4px #0F766E, 0 0 20px rgba(15, 118, 110, 0.45);
+      background-color: #F0FDFA !important;
+      border-color: #0F766E !important;
+      transform: scale(1.045);
       z-index: 5;
     }
-    .ring-bingo {
+    .ring-aim-x {
+      box-shadow: 0 0 0 4px #E11D48, 0 0 20px rgba(225, 29, 72, 0.42);
+      background-color: #FFF1F2 !important;
+      border-color: #E11D48 !important;
+      transform: scale(1.045);
+      z-index: 5;
+    }
+    .ring-win-o {
+      background-color: #CCFBF1 !important;
+      border-color: #0F766E !important;
+      box-shadow: 0 0 0 3px #0F766E, 0 10px 22px -6px rgba(15, 118, 110, 0.45);
+      animation: bingoWinPulse 1.1s ease-in-out infinite;
+      z-index: 4;
+    }
+    .ring-win-x {
+      background-color: #FFE4E6 !important;
+      border-color: #E11D48 !important;
+      box-shadow: 0 0 0 3px #E11D48, 0 10px 22px -6px rgba(225, 29, 72, 0.45);
+      animation: bingoWinPulse 1.1s ease-in-out infinite;
+      z-index: 4;
+    }
+    .ring-tie {
       background-color: #FEF3C7 !important;
       border-color: #D97706 !important;
-      box-shadow: 0 0 0 3px #F59E0B;
+      box-shadow: 0 0 0 3px #F59E0B, 0 10px 22px -6px rgba(245, 158, 11, 0.4);
+      animation: bingoWinPulse 1.1s ease-in-out infinite;
+      z-index: 4;
+    }
+    @keyframes bingoWinPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    @keyframes bingoPop {
+      0%   { transform: scale(0.88); }
+      60%  { transform: scale(1.07); }
+      100% { transform: scale(1); }
+    }
+    .bingo-pop {
+      animation: bingoPop 0.25s ease;
     }
 
     /* 頂部柔和陰影與美觀捲動條 */
@@ -656,7 +693,7 @@
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
         <button data-gsub="monopoly" onclick="switchGameSubTab('monopoly')" class="gsub-btn py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-black bg-[#0F766E] text-white shadow-sm transition">🎲 環島大富翁</button>
         <button data-gsub="yumi" onclick="switchGameSubTab('yumi')" class="gsub-btn py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-black bg-white border border-stone-200 text-slate-700 hover:border-[#0F766E] transition">💕 跟友美去旅行</button>
-        <button data-gsub="ring" onclick="switchGameSubTab('ring')" class="gsub-btn py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-black bg-white border border-stone-200 text-slate-700 hover:border-[#0F766E] transition">⭕ 夜市套圈圈</button>
+        <button data-gsub="ring" onclick="switchGameSubTab('ring')" class="gsub-btn py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-black bg-white border border-stone-200 text-slate-700 hover:border-[#0F766E] transition">⭕ 賓果連線</button>
         <button data-gsub="scramble" onclick="switchGameSubTab('scramble')" class="gsub-btn py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-black bg-white border border-stone-200 text-slate-700 hover:border-[#0F766E] transition">🧩 句子重組</button>
       </div>
 
@@ -707,35 +744,74 @@
         <div id="yumi-stage-box" class="space-y-4"></div>
       </div>
 
-      <!-- 遊戲 3：⭕ 夜市套圈圈 & 賓果連線（無老闆提示，課堂造句） -->
+      <!-- 遊戲 3：⭕ 賓果連線（雙人對決 Tic-Tac-Toe 課堂遊戲） -->
       <div id="game-sub-ring" class="gsub-panel hidden bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-stone-200/80 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- 標題與局數資訊 -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-xl font-black text-slate-900">夜市套圈圈 & 賓果連線</h2>
-            <p class="text-sm font-bold text-[#0F766E] mt-0.5">課堂小遊戲：使用連線的詞造句</p>
+            <h2 class="text-xl font-black text-slate-900">⭕ 賓果連線</h2>
+            <p class="text-xs sm:text-sm font-bold text-[#0F766E] mt-0.5">雙人對決・眼明手快造句王</p>
           </div>
-          <button onclick="initRingGame()" class="px-4 py-2 rounded-full bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-bold">🔀 重新洗牌</button>
+          <div class="flex items-center gap-2">
+            <span id="bingo-round-badge" class="px-3 py-1 rounded-full bg-stone-100 text-slate-600 text-xs font-bold">第 1 局</span>
+            <button type="button" onclick="toggleBingoScoreResetConfirm(true)" class="text-[11px] font-bold text-slate-400 hover:text-rose-500 underline">分數歸零</button>
+          </div>
         </div>
 
-        <div id="ring-grid" class="grid grid-cols-3 gap-3 max-w-md mx-auto"></div>
-
-        <div class="flex flex-col items-center gap-3">
-          <div class="flex flex-wrap items-center justify-center gap-2">
-            <button id="ring-toss-btn" onclick="tossRing()" class="px-7 py-3 rounded-full bg-amber-500 hover:bg-amber-600 text-white text-sm font-black shadow-md transition">
-              ⭕ 丟出圈圈！
-            </button>
-            <button id="ring-aim-toggle" onclick="toggleRingAutoAim()" class="px-4 py-3 rounded-full border border-stone-200 bg-white text-slate-700 text-xs font-bold hover:bg-stone-50 transition">
-              ⏸ 暫停移動
-            </button>
+        <!-- 內嵌分數歸零確認條（不使用 confirm()） -->
+        <div id="bingo-reset-confirm" class="hidden p-3 rounded-2xl bg-rose-50 border border-rose-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="text-rose-800 font-bold">確定要將兩隊分數歸零，重新開賽嗎？</span>
+          <div class="flex gap-2">
+            <button type="button" onclick="confirmResetBingoScores()" class="px-3 py-1 rounded-xl bg-rose-600 text-white font-bold">確定歸零</button>
+            <button type="button" onclick="toggleBingoScoreResetConfirm(false)" class="px-3 py-1 rounded-xl bg-white border border-stone-200 text-slate-700 font-bold">取消</button>
           </div>
-          <p class="text-[11px] text-slate-400">也可以直接點擊九宮格上的任一格來套圈圈</p>
         </div>
 
-        <!-- 連線成功提示（列出 3 個造句詞語） -->
-        <div id="ring-bingo-banner" class="hidden max-w-md mx-auto p-5 rounded-2xl bg-amber-50 border-2 border-amber-300 text-center space-y-3">
-          <div class="text-lg font-black text-amber-900">🎉 賓果連線成功！</div>
-          <p class="text-xs font-bold text-amber-800">請用下面這三個詞一起造句（點擊可聽發音）：</p>
-          <div id="ring-bingo-words" class="flex flex-wrap items-center justify-center gap-2"></div>
+        <!-- 雙隊計分列（點擊隊名可直接就地改名，例如「台北組 vs 高雄組」） -->
+        <div id="bingo-scoreboard" class="grid grid-cols-3 gap-2 items-center max-w-lg mx-auto"></div>
+
+        <!-- 3×3 九宮格（亮框僅在空格間跳動；已佔領格保留可讀生詞與 ⭕/❌ 浮水印） -->
+        <div id="ring-grid" class="grid grid-cols-3 gap-2.5 sm:gap-3 max-w-md mx-auto"></div>
+
+        <!-- 主要動作按鈕（進行中才顯示，隨輪到隊伍自動變色；支援鍵盤空白鍵） -->
+        <div id="bingo-action-area" class="flex flex-col items-center gap-2">
+          <button
+            id="ring-toss-btn"
+            type="button"
+            onclick="tossRing()"
+            class="w-full max-w-xs py-4 px-6 rounded-2xl bg-[#0F766E] hover:bg-teal-800 text-white text-base sm:text-lg font-black shadow-md active:scale-[0.98] transition touch-manipulation"
+          >
+            ✋ ⭕ 鎖定這格！
+          </button>
+          <p class="text-[11px] text-slate-400">按鍵盤 <kbd class="px-1.5 py-0.5 rounded bg-stone-100 border border-stone-300 text-slate-600 font-bold">空白鍵</kbd> 也能鎖定 · 暫停後可直接點空格策略對弈</p>
+        </div>
+
+        <!-- 連線成功／平手加賽／本局計分面板（僅於階段結束時出現，維持主畫面極簡） -->
+        <div id="ring-bingo-banner" class="hidden max-w-lg mx-auto"></div>
+
+        <!-- 一行精簡工具列：速度（慢/中/快）、暫停、倒數計時、音效、下一局 -->
+        <div class="pt-3 border-t border-stone-100 flex flex-wrap items-center justify-center gap-2 text-xs font-bold">
+          <div class="flex items-center bg-stone-100 p-1 rounded-xl gap-0.5" role="group" aria-label="跳動速度">
+            <button type="button" data-bspeed="slow" onclick="setBingoSpeed('slow')" class="bspeed-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">🚲 慢</button>
+            <button type="button" data-bspeed="medium" onclick="setBingoSpeed('medium')" class="bspeed-btn px-2.5 py-1 rounded-lg bg-white text-[#0F766E] shadow-sm transition">🚆 中</button>
+            <button type="button" data-bspeed="fast" onclick="setBingoSpeed('fast')" class="bspeed-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">🚄 快</button>
+          </div>
+
+          <button id="ring-aim-toggle" type="button" onclick="toggleRingAutoAim()" class="px-3 py-2 rounded-xl border border-stone-200 bg-white text-slate-700 hover:bg-stone-50 transition">
+            ⏸ 暫停
+          </button>
+
+          <button id="bingo-timer-btn" type="button" onclick="cycleBingoTimerLimit()" class="px-3 py-2 rounded-xl border border-stone-200 bg-white text-slate-700 hover:bg-stone-50 transition">
+            ⏱ 30秒
+          </button>
+
+          <button id="bingo-sfx-btn" type="button" onclick="toggleBingoSfx()" class="px-3 py-2 rounded-xl border border-stone-200 bg-white text-slate-700 hover:bg-stone-50 transition">
+            🔊 音效
+          </button>
+
+          <button type="button" onclick="nextBingoRound()" class="px-3.5 py-2 rounded-xl bg-stone-800 text-white hover:bg-slate-900 transition">
+            🔄 下一局
+          </button>
         </div>
       </div>
 
@@ -842,7 +918,7 @@
       AUDIO_CONFIG[`yumi_0${i}`] = `audio/yumi_0${i}.mp3`;
     }
 
-    // 註冊夜市套圈圈獨立詞 ring_01 ~ ring_10
+    // 註冊賓果連線獨立詞 ring_01 ~ ring_10
     for (let i = 1; i <= 10; i++) {
       const id = 'ring_' + String(i).padStart(2, '0');
       AUDIO_CONFIG[id] = `audio/${id}.mp3`;
@@ -2591,7 +2667,7 @@
     }
 
     /* =====================================================================
-     * 10. 模組 6：🎮 四款電子桌遊（大富翁 / 跟友美 / 套圈圈 / 句子重組）
+     * 10. 模組 6：🎮 四款電子桌遊（大富翁 / 跟友美 / 賓果連線 / 句子重組）
      * ===================================================================== */
     let currentGameSub = 'monopoly';
 
@@ -2839,7 +2915,7 @@
       }, 1200);
     }
 
-    /* --- 遊戲 3：夜市套圈圈 & 賓果連線（直接對齊本地 MP3 或重用 vXX） --- */
+    /* --- 遊戲 3：⭕ 賓果連線（雙人對決 Tic-Tac-Toe 課堂活動，沿用原有 MP3 語音鍵值） --- */
     const RING_WORD_KEYS = {
       "小籠包":   "ring_01",
       "牛肉麵":   "ring_02",
@@ -2861,94 +2937,956 @@
       "外國人":   "ring_10"
     };
     const RING_WORD_POOL = Object.keys(RING_WORD_KEYS);
-    let ringBoard = [], ringHit = [], ringAimIdx = 0, ringTimer = null, ringAimRunning = true;
 
+    // 三檔速度對應本課交通工具主題（慢速觀光 / 中速火車 / 快速高鐵）
+    const BINGO_SPEEDS = {
+      slow:   { ms: 760, label: "🚲 慢" },
+      medium: { ms: 480, label: "🚆 中" },
+      fast:   { ms: 260, label: "🚄 快" }
+    };
+
+    // 預設收合的「語法加分任務」句型池（串接第 16 課六大語法）
+    const BINGO_GRAMMAR_BONUSES = [
+      { pattern: "A 沒有 B 那麼……", example: "搭火車沒有搭高鐵那麼快。" },
+      { pattern: "V得沒有……那麼……", example: "我照相照得沒有他那麼好。" },
+      { pattern: "A 離 B 很遠／近", example: "夜市離台北車站很近。" },
+      { pattern: "本來／原來……，後來……", example: "我本來要去太魯閣，後來去了高雄。" },
+      { pattern: "……比……更……", example: "小籠包比牛肉麵更有名。" },
+      { pattern: "V了O，就……", example: "我下了火車，就去吃牛肉麵。" }
+    ];
+
+    // 8 條賓果連線組合
+    const BINGO_WIN_LINES = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8],
+      [0, 3, 6], [1, 4, 7], [2, 5, 8],
+      [0, 4, 8], [2, 4, 6]
+    ];
+
+    // 遊戲狀態變數
+    let ringBoard = [];             // 當局 9 格的中文詞語
+    let bingoBoardOwner = [];       // 每格佔領狀態：null | 'O' | 'X'
+    let bingoLastUsedWords = [];    // 紀錄上一局使用過的詞，下一局自動輪到另 9 個詞
+    let ringAimIdx = 0;             // 目前亮框停在的空格索引
+    let ringTimer = null;           // 亮框跳動 setInterval
+    let ringAimRunning = false;     // 亮框是否正在跳動
+    let bingoUserPaused = false;    // 老師是否手動按下了暫停
+
+    let bingoTurn = 'O';            // 目前輪到哪一隊：'O' | 'X'
+    let bingoRound = 1;             // 目前第幾局
+    let bingoScores = { O: 0, X: 0 };
+    let bingoTeamNames = { O: "⭕ 隊", X: "❌ 隊" };
+    let bingoEditingTeam = null;    // null | 'O' | 'X'（就地修改隊名）
+
+    let bingoPhase = 'playing';     // 'playing' | 'challenge' | 'draw' | 'scored'
+    let bingoWinningLine = [];      // 連線成功的 3 格索引
+    let bingoTieIndices = [];       // 平手加賽隨機抽出的 3 格索引
+    let bingoWinner = null;         // 原始連成一線的隊伍：'O' | 'X'
+    let bingoJudgeTeam = null;      // 目前正在造句／搶答的隊伍：'O' | 'X'
+    let bingoStealActive = false;   // 是否進入對方搶答狀態
+    let bingoRoundSummary = null;   // 計分後的本局摘要
+
+    let bingoSpeedMode = 'medium';
+    let bingoSfxEnabled = true;
+    let bingoAudioCtx = null;
+
+    let bingoTimerLimit = 30;       // 0 = 不限時, 30 = 30秒, 45 = 45秒
+    let bingoTimerRemaining = 30;
+    let bingoCountdownTimer = null;
+
+    let bingoGrammarOpen = false;
+    let bingoGrammarIdx = 0;
+    let bingoGrammarBonusGiven = false;
+
+    /** HTML 跳脫工具，確保自訂隊名安全渲染 */
+    function escapeBingoHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /** 使用 Web Audio API 即時合成輕量音效（無外部音檔依賴） */
+    function getBingoAudioCtx() {
+      try {
+        if (!bingoAudioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) bingoAudioCtx = new Ctx();
+        }
+        if (bingoAudioCtx && bingoAudioCtx.state === 'suspended') {
+          bingoAudioCtx.resume().catch(() => {});
+        }
+        return bingoAudioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playBingoTone(freq, duration, type = 'sine', volume = 0.08, delaySec = 0) {
+      if (!bingoSfxEnabled) return;
+      try {
+        const ctx = getBingoAudioCtx();
+        if (!ctx) return;
+        const start = ctx.currentTime + delaySec;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(volume, start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + duration + 0.02);
+      } catch (e) {}
+    }
+
+    function playBingoSfx(kind) {
+      if (!bingoSfxEnabled) return;
+      if (kind === 'tick') {
+        playBingoTone(660, 0.035, 'triangle', 0.025);
+      } else if (kind === 'lockO') {
+        playBingoTone(523.25, 0.09, 'sine', 0.09);
+        playBingoTone(659.25, 0.11, 'sine', 0.07, 0.06);
+      } else if (kind === 'lockX') {
+        playBingoTone(440, 0.09, 'triangle', 0.08);
+        playBingoTone(349.23, 0.11, 'triangle', 0.07, 0.06);
+      } else if (kind === 'win') {
+        playBingoTone(523.25, 0.13, 'triangle', 0.09, 0);
+        playBingoTone(659.25, 0.13, 'triangle', 0.09, 0.11);
+        playBingoTone(783.99, 0.16, 'triangle', 0.10, 0.22);
+        playBingoTone(1046.5, 0.34, 'sine', 0.11, 0.34);
+      } else if (kind === 'steal') {
+        playBingoTone(587.33, 0.12, 'sawtooth', 0.055, 0);
+        playBingoTone(880, 0.20, 'triangle', 0.08, 0.11);
+      } else if (kind === 'draw') {
+        playBingoTone(392, 0.14, 'triangle', 0.08, 0);
+        playBingoTone(466.16, 0.14, 'triangle', 0.08, 0.13);
+        playBingoTone(523.25, 0.26, 'sine', 0.09, 0.26);
+      } else if (kind === 'score') {
+        playBingoTone(659.25, 0.11, 'sine', 0.09, 0);
+        playBingoTone(987.77, 0.26, 'sine', 0.10, 0.09);
+      } else if (kind === 'warn') {
+        playBingoTone(880, 0.07, 'square', 0.035);
+      } else if (kind === 'timeup') {
+        playBingoTone(310, 0.22, 'sawtooth', 0.06, 0);
+        playBingoTone(240, 0.35, 'sawtooth', 0.06, 0.18);
+      }
+    }
+
+    /** 播放格子上詞語的本課預錄 MP3／TTS 發音 */
     function playRingWord(cellIdx) {
       const word = ringBoard[cellIdx];
       if (!word) return;
       playLessonAudio(RING_WORD_KEYS[word] || null, word);
     }
 
-    function initRingGame() {
-      ringBoard = shuffleArray(RING_WORD_POOL).slice(0, 9);
-      ringHit = Array(9).fill(false);
-      ringAimIdx = 0;
-      document.getElementById('ring-bingo-banner').classList.add('hidden');
-      renderRingGrid();
-      if (currentGameSub === 'ring') startRingAutoAim();
+    /** 取得所有尚未被佔領的空格索引 */
+    function getEmptyBingoIndices() {
+      const empties = [];
+      for (let i = 0; i < 9; i++) {
+        if (!bingoBoardOwner[i]) empties.push(i);
+      }
+      return empties;
     }
 
-    function renderRingGrid(winningLine = []) {
+    /** 判斷指定隊伍是否連成一線，若有則回傳該 3 格索引陣列 */
+    function getWinningLine(team) {
+      if (!team) return [];
+      for (const l of BINGO_WIN_LINES) {
+        if (
+          bingoBoardOwner[l[0]] === team &&
+          bingoBoardOwner[l[1]] === team &&
+          bingoBoardOwner[l[2]] === team
+        ) {
+          return l;
+        }
+      }
+      return [];
+    }
+
+    /** 抽 9 個詞語：優先使用上一局沒出現過的 9 個詞，讓兩局就能輪完整課 18 個重點詞 */
+    function drawNineBingoWords() {
+      const unused = RING_WORD_POOL.filter(w => !bingoLastUsedWords.includes(w));
+      let chosen;
+      if (unused.length >= 9) {
+        chosen = shuffleArray(unused).slice(0, 9);
+      } else {
+        chosen = shuffleArray(RING_WORD_POOL).slice(0, 9);
+      }
+      bingoLastUsedWords = chosen;
+      return chosen;
+    }
+
+    /** 初始化遊戲（首次載入或分數歸零重新開賽） */
+    function initRingGame() {
+      bingoScores = { O: 0, X: 0 };
+      bingoRound = 1;
+      bingoLastUsedWords = [];
+      bingoEditingTeam = null;
+      setupBingoRound();
+    }
+
+    /** 開啟新一局（預設保留分數與隊名，並輪換下一批新詞） */
+    function nextBingoRound(isFreshStart = false) {
+      stopBingoCountdown();
+      if (!isFreshStart) {
+        bingoRound += 1;
+      }
+      setupBingoRound();
+      if (!isFreshStart) {
+        const starterName = bingoTeamNames[bingoTurn];
+        showToast(`第 ${bingoRound} 局開始！由 ${starterName} 先攻`);
+      }
+    }
+
+    function setupBingoRound() {
+      stopBingoCountdown();
+      ringBoard = drawNineBingoWords();
+      bingoBoardOwner = Array(9).fill(null);
+      bingoTurn = (bingoRound % 2 === 1) ? 'O' : 'X'; // 奇數局 ⭕ 先、偶數局 ❌ 先
+      bingoPhase = 'playing';
+      bingoWinningLine = [];
+      bingoTieIndices = [];
+      bingoWinner = null;
+      bingoJudgeTeam = null;
+      bingoStealActive = false;
+      bingoRoundSummary = null;
+      bingoUserPaused = false;
+      bingoGrammarOpen = false;
+      bingoGrammarIdx = Math.floor(Math.random() * BINGO_GRAMMAR_BONUSES.length);
+      bingoGrammarBonusGiven = false;
+      bingoTimerRemaining = bingoTimerLimit;
+      ringAimIdx = 0;
+
+      const resetBar = document.getElementById('bingo-reset-confirm');
+      if (resetBar) resetBar.classList.add('hidden');
+
+      renderBingoAll();
+      if (currentGameSub === 'ring' && document.getElementById('panel-game')?.classList.contains('active')) {
+        startRingAutoAim();
+      } else {
+        stopRingAutoAim();
+      }
+    }
+
+    function toggleBingoScoreResetConfirm(show) {
+      const bar = document.getElementById('bingo-reset-confirm');
+      if (bar) bar.classList.toggle('hidden', !show);
+    }
+
+    function confirmResetBingoScores() {
+      bingoScores = { O: 0, X: 0 };
+      bingoRound = 1;
+      bingoLastUsedWords = [];
+      toggleBingoScoreResetConfirm(false);
+      setupBingoRound();
+      showToast('已將分數歸零，開始新比賽！');
+    }
+
+    /** 一次同步更新計分板、九宮格、主按鈕、挑戰區與工具列 */
+    function renderBingoAll() {
+      const roundBadge = document.getElementById('bingo-round-badge');
+      if (roundBadge) roundBadge.textContent = `第 ${bingoRound} 局`;
+
+      renderBingoScoreboard();
+      renderRingGrid();
+      renderBingoActionArea();
+      renderBingoChallengePanel();
+      renderBingoToolbar();
+    }
+
+    /** 渲染雙隊計分板（支援點擊隊名就地修改） */
+    function renderBingoScoreboard() {
+      const sb = document.getElementById('bingo-scoreboard');
+      if (!sb) return;
+
+      const isOActive = (bingoPhase === 'playing' && bingoTurn === 'O') || ((bingoPhase === 'challenge') && bingoJudgeTeam === 'O');
+      const isXActive = (bingoPhase === 'playing' && bingoTurn === 'X') || ((bingoPhase === 'challenge') && bingoJudgeTeam === 'X');
+
+      let centerBadge = '';
+      if (bingoPhase === 'playing') {
+        const turnColor = bingoTurn === 'O' ? 'text-[#0F766E] bg-teal-50 border-teal-200' : 'text-rose-600 bg-rose-50 border-rose-200';
+        const turnIcon = bingoTurn === 'O' ? '⭕' : '❌';
+        centerBadge = `<span class="inline-block px-2.5 py-1 rounded-full border text-[11px] sm:text-xs font-black ${turnColor}">輪到 ${turnIcon}</span>`;
+      } else if (bingoPhase === 'challenge') {
+        if (bingoStealActive) {
+          centerBadge = `<span class="inline-block px-2.5 py-1 rounded-full border border-amber-300 bg-amber-50 text-amber-800 text-[11px] sm:text-xs font-black animate-pulse">🔥 搶答中</span>`;
+        } else {
+          centerBadge = `<span class="inline-block px-2.5 py-1 rounded-full border border-emerald-300 bg-emerald-50 text-emerald-800 text-[11px] sm:text-xs font-black">🎉 造句挑戰</span>`;
+        }
+      } else if (bingoPhase === 'draw') {
+        centerBadge = `<span class="inline-block px-2.5 py-1 rounded-full border border-amber-300 bg-amber-50 text-amber-800 text-[11px] sm:text-xs font-black">⚡ 平手加賽</span>`;
+      } else {
+        centerBadge = `<span class="inline-block px-2.5 py-1 rounded-full border border-stone-200 bg-stone-100 text-slate-600 text-[11px] sm:text-xs font-black">本局結束</span>`;
+      }
+
+      const renderTeamBox = (team, active) => {
+        const isO = team === 'O';
+        const accentCls = isO
+          ? (active ? 'border-[#0F766E] bg-teal-50/70 ring-2 ring-[#0F766E]/25' : 'border-stone-200 bg-stone-50/60')
+          : (active ? 'border-rose-500 bg-rose-50/70 ring-2 ring-rose-400/25' : 'border-stone-200 bg-stone-50/60');
+        const scoreColor = isO ? 'text-[#0F766E]' : 'text-rose-600';
+        const safeName = escapeBingoHtml(bingoTeamNames[team]);
+
+        const namePart = (bingoEditingTeam === team)
+          ? `<input id="bingo-name-input-${team}" type="text" maxlength="10" value="${safeName}"
+               class="w-full text-center text-xs font-black bg-white border border-stone-300 rounded-lg px-1.5 py-0.5 focus:outline-none focus:border-[#0F766E]"
+               onkeydown="handleBingoNameKey(event, '${team}')" onblur="saveBingoTeamName('${team}')" />`
+          : `<button type="button" onclick="startEditBingoTeamName('${team}')" title="點擊修改隊名"
+               class="text-xs sm:text-sm font-black text-slate-800 hover:underline truncate max-w-full flex items-center justify-center gap-1">
+               <span>${safeName}</span><span class="text-[10px] text-slate-400">✎</span>
+             </button>`;
+
+        return `
+          <div class="rounded-2xl border-2 px-2.5 py-2 text-center transition ${accentCls}">
+            <div class="flex items-center justify-center min-h-[22px]">${namePart}</div>
+            <div class="text-2xl sm:text-3xl font-black leading-tight ${scoreColor}">${bingoScores[team]}</div>
+          </div>
+        `;
+      };
+
+      sb.innerHTML = `
+        ${renderTeamBox('O', isOActive)}
+        <div class="flex flex-col items-center justify-center gap-1 text-center">
+          <div class="text-[10px] font-black tracking-widest text-slate-400">VS</div>
+          ${centerBadge}
+        </div>
+        ${renderTeamBox('X', isXActive)}
+      `;
+
+      if (bingoEditingTeam) {
+        const inputEl = document.getElementById(`bingo-name-input-${bingoEditingTeam}`);
+        if (inputEl) {
+          inputEl.focus();
+          inputEl.select();
+        }
+      }
+    }
+
+    function startEditBingoTeamName(team) {
+      bingoEditingTeam = team;
+      renderBingoScoreboard();
+    }
+
+    function handleBingoNameKey(e, team) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        saveBingoTeamName(team);
+      } else if (e.key === 'Escape') {
+        bingoEditingTeam = null;
+        renderBingoScoreboard();
+      }
+    }
+
+    function saveBingoTeamName(team) {
+      if (bingoEditingTeam !== team) return;
+      const inputEl = document.getElementById(`bingo-name-input-${team}`);
+      const val = inputEl ? inputEl.value.trim() : '';
+      bingoTeamNames[team] = val || (team === 'O' ? '⭕ 隊' : '❌ 隊');
+      bingoEditingTeam = null;
+      renderBingoScoreboard();
+      if (bingoPhase !== 'playing') renderBingoChallengePanel();
+    }
+
+    /** 渲染 3×3 九宮格（亮框僅在空格跳動；已佔領格保留清晰文字與淡色 ⭕/❌ 浮水印） */
+    function renderRingGrid() {
       const grid = document.getElementById('ring-grid');
       if (!grid) return;
+
       grid.innerHTML = ringBoard.map((word, idx) => {
-        const hit = ringHit[idx];
-        const aim = idx === ringAimIdx && ringAimRunning;
-        const win = winningLine.includes(idx);
+        const owner = bingoBoardOwner[idx];
+        const isAim = (bingoPhase === 'playing') && !owner && (idx === ringAimIdx) && (ringAimRunning || getEmptyBingoIndices().length === 1);
+        const isWin = bingoWinningLine.includes(idx);
+        const isTie = (bingoPhase === 'draw' || (bingoPhase === 'scored' && bingoTieIndices.length === 3)) && bingoTieIndices.includes(idx);
+
+        let cardCls = 'bg-stone-50 border-stone-200 text-slate-900 hover:border-stone-400';
+        let aimCls = '';
+        let watermarkSvg = '';
+        let cornerBadge = '';
+
+        if (owner === 'O') {
+          cardCls = 'bg-teal-50/90 border-[#0F766E] text-teal-950 bingo-pop';
+          watermarkSvg = `
+            <svg viewBox="0 0 100 100" class="absolute inset-0 w-full h-full p-2.5 pointer-events-none opacity-[0.17]" aria-hidden="true">
+              <circle cx="50" cy="50" r="36" fill="none" stroke="#0F766E" stroke-width="14" />
+            </svg>`;
+          cornerBadge = `<span class="absolute top-1.5 right-1.5 text-xs sm:text-sm leading-none">⭕</span>`;
+        } else if (owner === 'X') {
+          cardCls = 'bg-rose-50/90 border-rose-500 text-rose-950 bingo-pop';
+          watermarkSvg = `
+            <svg viewBox="0 0 100 100" class="absolute inset-0 w-full h-full p-3 pointer-events-none opacity-[0.16]" aria-hidden="true">
+              <line x1="18" y1="18" x2="82" y2="82" stroke="#E11D48" stroke-width="14" stroke-linecap="round" />
+              <line x1="82" y1="18" x2="18" y2="82" stroke="#E11D48" stroke-width="14" stroke-linecap="round" />
+            </svg>`;
+          cornerBadge = `<span class="absolute top-1.5 right-1.5 text-xs sm:text-sm leading-none">❌</span>`;
+        }
+
+        if (isWin && bingoWinner === 'O') cardCls = 'ring-win-o text-teal-950';
+        else if (isWin && bingoWinner === 'X') cardCls = 'ring-win-x text-rose-950';
+        else if (isTie) {
+          cardCls = 'ring-tie text-amber-950';
+          cornerBadge = `<span class="absolute top-1.5 left-1.5 text-xs leading-none">⭐</span>` + cornerBadge;
+        } else if (isAim) {
+          aimCls = bingoTurn === 'O' ? 'ring-aim-o' : 'ring-aim-x';
+        }
+
         return `
-          <button onclick="hitRingCell(${idx})" class="relative aspect-square rounded-2xl border-2 p-2 flex flex-col items-center justify-center font-black text-base sm:text-lg transition
-            ${win ? 'ring-bingo' : hit ? 'bg-teal-50 border-[#0F766E] text-[#0F766E]' : 'bg-stone-50 border-stone-200 text-slate-800 hover:border-amber-400'}
-            ${aim ? 'ring-aim' : ''}">
-            <span>${word}</span>
-            ${hit ? `<span class="text-xs mt-1">⭕</span>` : ''}
+          <button
+            type="button"
+            onclick="hitRingCell(${idx})"
+            class="relative aspect-square rounded-2xl border-2 p-2 flex items-center justify-center font-black text-base sm:text-xl transition touch-manipulation overflow-hidden select-none ${cardCls} ${aimCls}"
+          >
+            ${watermarkSvg}
+            ${cornerBadge}
+            <span class="relative z-10 leading-snug text-center">${word}</span>
           </button>
         `;
       }).join('');
     }
 
-    function startRingAutoAim() {
-      stopRingAutoAim();
-      ringAimRunning = true;
-      const tBtn = document.getElementById('ring-aim-toggle');
-      if (tBtn) tBtn.textContent = '⏸ 暫停移動';
-      ringTimer = setInterval(() => {
-        ringAimIdx = (ringAimIdx + 1) % 9;
-        renderRingGrid(getWinningLine());
-      }, 480);
+    /** 渲染主要鎖定按鈕（顏色與圖示即時反映當前輪到哪一隊） */
+    function renderBingoActionArea() {
+      const area = document.getElementById('bingo-action-area');
+      const btn = document.getElementById('ring-toss-btn');
+      if (!area || !btn) return;
+
+      if (bingoPhase !== 'playing') {
+        area.classList.add('hidden');
+        return;
+      }
+      area.classList.remove('hidden');
+
+      const isO = bingoTurn === 'O';
+      const icon = isO ? '⭕' : '❌';
+      const targetWord = ringBoard[ringAimIdx] || '';
+      btn.textContent = targetWord ? `✋ ${icon} 鎖定「${targetWord}」！` : `✋ ${icon} 鎖定這格！`;
+      btn.className = isO
+        ? "w-full max-w-xs py-4 px-6 rounded-2xl bg-[#0F766E] hover:bg-teal-800 text-white text-base sm:text-lg font-black shadow-md active:scale-[0.98] transition touch-manipulation"
+        : "w-full max-w-xs py-4 px-6 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-base sm:text-lg font-black shadow-md active:scale-[0.98] transition touch-manipulation";
     }
 
-    function stopRingAutoAim() {
-      if (ringTimer) { clearInterval(ringTimer); ringTimer = null; }
+    /** 渲染精簡一行工具列 */
+    function renderBingoToolbar() {
+      document.querySelectorAll('.bspeed-btn').forEach(btn => {
+        const m = btn.getAttribute('data-bspeed');
+        if (m === bingoSpeedMode) {
+          btn.className = "bspeed-btn px-2.5 py-1 rounded-lg bg-white text-[#0F766E] shadow-sm transition";
+        } else {
+          btn.className = "bspeed-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition";
+        }
+      });
+
+      const pauseBtn = document.getElementById('ring-aim-toggle');
+      if (pauseBtn) {
+        pauseBtn.textContent = bingoUserPaused ? '▶ 繼續' : '⏸ 暫停';
+        pauseBtn.disabled = (bingoPhase !== 'playing');
+        pauseBtn.classList.toggle('opacity-40', bingoPhase !== 'playing');
+      }
+
+      const timerBtn = document.getElementById('bingo-timer-btn');
+      if (timerBtn) {
+        timerBtn.textContent = bingoTimerLimit > 0 ? `⏱ ${bingoTimerLimit}秒` : '⏱ 不限時';
+      }
+
+      const sfxBtn = document.getElementById('bingo-sfx-btn');
+      if (sfxBtn) {
+        sfxBtn.textContent = bingoSfxEnabled ? '🔊 音效' : '🔇 靜音';
+      }
+    }
+
+    /** 切換亮框跳動速度（慢 / 中 / 快） */
+    function setBingoSpeed(mode) {
+      if (!BINGO_SPEEDS[mode]) return;
+      bingoSpeedMode = mode;
+      renderBingoToolbar();
+      if (bingoPhase === 'playing' && !bingoUserPaused && currentGameSub === 'ring') {
+        startRingAutoAim();
+      }
+      showToast(`速度切換：${BINGO_SPEEDS[mode].label}`);
+    }
+
+    /** 切換造句倒數時間：30秒 → 45秒 → 不限時 */
+    function cycleBingoTimerLimit() {
+      if (bingoTimerLimit === 30) bingoTimerLimit = 45;
+      else if (bingoTimerLimit === 45) bingoTimerLimit = 0;
+      else bingoTimerLimit = 30;
+
+      renderBingoToolbar();
+      if (bingoPhase === 'challenge' || bingoPhase === 'draw') {
+        if (bingoTimerLimit > 0) startBingoCountdown(true);
+        else {
+          stopBingoCountdown();
+          renderBingoChallengePanel();
+        }
+      }
+      showToast(bingoTimerLimit > 0 ? `造句計時：${bingoTimerLimit} 秒` : '造句計時：不限時');
+    }
+
+    /** 開關輕量音效 */
+    function toggleBingoSfx() {
+      bingoSfxEnabled = !bingoSfxEnabled;
+      renderBingoToolbar();
+      if (bingoSfxEnabled) playBingoSfx('lockO');
+    }
+
+    /** 推進亮框至下一個「空格」（自動跳過已佔領格） */
+    function advanceBingoAim(withTick = false) {
+      const empties = getEmptyBingoIndices();
+      if (empties.length === 0) {
+        stopRingTimerOnly();
+        return;
+      }
+      if (empties.length === 1) {
+        ringAimIdx = empties[0];
+      } else {
+        const nextEmpty = empties.find(i => i > ringAimIdx);
+        ringAimIdx = (nextEmpty !== undefined) ? nextEmpty : empties[0];
+      }
+      if (withTick) playBingoSfx('tick');
+      renderRingGrid();
+      renderBingoActionArea();
+    }
+
+    function stopRingTimerOnly() {
+      if (ringTimer) {
+        clearInterval(ringTimer);
+        ringTimer = null;
+      }
       ringAimRunning = false;
-      const tBtn = document.getElementById('ring-aim-toggle');
-      if (tBtn) tBtn.textContent = '▶ 繼續移動';
     }
 
+    /** 供既有 switchTab / switchGameSubTab 呼叫：啟動亮框跳動（或回復倒數） */
+    function startRingAutoAim() {
+      stopRingTimerOnly();
+      if (bingoPhase === 'challenge' || bingoPhase === 'draw') {
+        if (bingoTimerLimit > 0 && bingoTimerRemaining > 0 && !bingoCountdownTimer) {
+          startBingoCountdown(false);
+        }
+        renderBingoToolbar();
+        return;
+      }
+      if (bingoPhase !== 'playing' || bingoUserPaused) {
+        renderBingoToolbar();
+        return;
+      }
+      const empties = getEmptyBingoIndices();
+      if (empties.length === 0) return;
+      if (bingoBoardOwner[ringAimIdx]) {
+        ringAimIdx = empties[0];
+      }
+      ringAimRunning = true;
+      renderRingGrid();
+      renderBingoActionArea();
+      renderBingoToolbar();
+
+      if (empties.length > 1) {
+        ringTimer = setInterval(() => {
+          advanceBingoAim(true);
+        }, BINGO_SPEEDS[bingoSpeedMode].ms);
+      }
+    }
+
+    /** 供既有 switchTab / switchGameSubTab 呼叫：停止亮框與暫停背景倒數 */
+    function stopRingAutoAim() {
+      stopRingTimerOnly();
+      stopBingoCountdown();
+      renderBingoToolbar();
+    }
+
+    /** 老師手動點擊暫停／繼續 */
     function toggleRingAutoAim() {
-      if (ringTimer) stopRingAutoAim();
-      else startRingAutoAim();
+      if (bingoPhase !== 'playing') return;
+      bingoUserPaused = !bingoUserPaused;
+      if (bingoUserPaused) {
+        stopRingTimerOnly();
+        renderRingGrid();
+        renderBingoActionArea();
+        renderBingoToolbar();
+        showToast('已暫停跳動，可直接點空格對弈');
+      } else {
+        startRingAutoAim();
+      }
     }
 
+    /** 點擊「鎖定這格」按鈕（或按下鍵盤空白鍵） */
     function tossRing() {
+      if (bingoPhase !== 'playing') return;
+      if (bingoBoardOwner[ringAimIdx]) {
+        const empties = getEmptyBingoIndices();
+        if (empties.length === 0) return;
+        ringAimIdx = empties[0];
+      }
       hitRingCell(ringAimIdx);
     }
 
-    function getWinningLine() {
-      const lines = [
-        [0,1,2],[3,4,5],[6,7,8],
-        [0,3,6],[1,4,7],[2,5,8],
-        [0,4,8],[2,4,6]
-      ];
-      for (const l of lines) {
-        if (ringHit[l[0]] && ringHit[l[1]] && ringHit[l[2]]) return l;
+    /** 點擊某格：進行中且為空格時直接佔領；已佔領時播放詞語發音 */
+    function hitRingCell(idx) {
+      // 非進行中或該格已被佔領 → 單純播放詞語發音，方便老師或學生複習聽讀
+      if (bingoPhase !== 'playing' || bingoBoardOwner[idx]) {
+        playRingWord(idx);
+        return;
       }
-      return [];
+
+      const activeTeam = bingoTurn;
+      bingoBoardOwner[idx] = activeTeam;
+      playBingoSfx(activeTeam === 'O' ? 'lockO' : 'lockX');
+      playRingWord(idx);
+
+      // 1. 檢查是否連線成功
+      const winLine = getWinningLine(activeTeam);
+      if (winLine.length === 3) {
+        bingoPhase = 'challenge';
+        bingoWinningLine = winLine;
+        bingoWinner = activeTeam;
+        bingoJudgeTeam = activeTeam;
+        bingoStealActive = false;
+        bingoGrammarBonusGiven = false;
+        stopRingTimerOnly();
+        setTimeout(() => playBingoSfx('win'), 360);
+        if (bingoTimerLimit > 0) startBingoCountdown(true);
+        renderBingoAll();
+        return;
+      }
+
+      // 2. 檢查是否 9 格全滿且平手 → 觸發「終極隨機 3 詞」彩蛋加賽
+      if (getEmptyBingoIndices().length === 0) {
+        bingoPhase = 'draw';
+        bingoTieIndices = shuffleArray([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, 3);
+        bingoWinner = null;
+        bingoJudgeTeam = null;
+        bingoStealActive = false;
+        bingoGrammarBonusGiven = false;
+        stopRingTimerOnly();
+        setTimeout(() => playBingoSfx('draw'), 360);
+        if (bingoTimerLimit > 0) startBingoCountdown(true);
+        renderBingoAll();
+        return;
+      }
+
+      // 3. 尚未分出勝負 → 換對手並立即把亮框移到下一個空格
+      bingoTurn = (activeTeam === 'O') ? 'X' : 'O';
+      advanceBingoAim(false);
+      renderBingoScoreboard();
+      renderRingGrid();
+      renderBingoActionArea();
+      renderBingoToolbar();
     }
 
-    function hitRingCell(idx) {
-      ringHit[idx] = true;
-      playRingWord(idx);
-      const winLine = getWinningLine();
-      renderRingGrid(winLine);
-      if (winLine.length === 3) {
-        stopRingAutoAim();
-        const banner = document.getElementById('ring-bingo-banner');
-        document.getElementById('ring-bingo-words').innerHTML = winLine.map(i => `
-          <button onclick="playRingWord(${i})" class="px-4 py-2 rounded-full bg-white border-2 border-amber-400 text-amber-900 font-black text-sm hover:bg-amber-100">🔊 ${ringBoard[i]}</button>
-        `).join('');
-        banner.classList.remove('hidden');
+    /** 倒數計時器控制（只在造句挑戰或平手加賽開啟時運作） */
+    function stopBingoCountdown() {
+      if (bingoCountdownTimer) {
+        clearInterval(bingoCountdownTimer);
+        bingoCountdownTimer = null;
       }
     }
+
+    function startBingoCountdown(reset = true) {
+      stopBingoCountdown();
+      if (bingoTimerLimit <= 0) return;
+      if (reset) bingoTimerRemaining = bingoTimerLimit;
+      renderBingoCountdownOnly();
+      bingoCountdownTimer = setInterval(() => {
+        bingoTimerRemaining = Math.max(0, bingoTimerRemaining - 1);
+        renderBingoCountdownOnly();
+        if (bingoTimerRemaining > 0 && bingoTimerRemaining <= 5) {
+          playBingoSfx('warn');
+        }
+        if (bingoTimerRemaining <= 0) {
+          stopBingoCountdown();
+          playBingoSfx('timeup');
+          showToast('⏰ 時間到！老師可判定或換對方搶答');
+        }
+      }, 1000);
+    }
+
+    function renderBingoCountdownOnly() {
+      const txt = document.getElementById('bingo-timer-text');
+      const bar = document.getElementById('bingo-timer-bar');
+      if (!txt || !bar || bingoTimerLimit <= 0) return;
+      const pct = Math.max(0, Math.min(100, (bingoTimerRemaining / bingoTimerLimit) * 100));
+      txt.textContent = bingoTimerRemaining > 0 ? `${bingoTimerRemaining}s` : '時間到！';
+      bar.style.width = `${pct}%`;
+
+      if (bingoTimerRemaining <= 5) {
+        txt.className = 'text-xs font-black text-rose-600 animate-pulse';
+        bar.className = 'h-full bg-rose-500 transition-all duration-500';
+      } else if (bingoTimerRemaining <= 10) {
+        txt.className = 'text-xs font-black text-amber-600';
+        bar.className = 'h-full bg-amber-500 transition-all duration-500';
+      } else {
+        txt.className = 'text-xs font-black text-slate-600';
+        bar.className = 'h-full bg-[#0F766E] transition-all duration-500';
+      }
+    }
+
+    /** 連線造句／平手加賽／計分完成 面板渲染 */
+    function renderBingoChallengePanel() {
+      const banner = document.getElementById('ring-bingo-banner');
+      if (!banner) return;
+
+      if (bingoPhase === 'playing') {
+        banner.classList.add('hidden');
+        banner.innerHTML = '';
+        return;
+      }
+
+      banner.classList.remove('hidden');
+
+      const indices = (bingoPhase === 'draw' || (bingoPhase === 'scored' && bingoTieIndices.length === 3))
+        ? bingoTieIndices
+        : bingoWinningLine;
+
+      const wordChipsHtml = indices.map(i => `
+        <button type="button" onclick="playRingWord(${i})"
+          class="px-4 py-2 rounded-full bg-white border-2 border-stone-200 hover:border-[#0F766E] text-slate-900 font-black text-sm sm:text-base shadow-sm transition">
+          🔊 ${ringBoard[i]}
+        </button>
+      `).join('');
+
+      // 可選倒數計時條
+      const timerBarHtml = (bingoTimerLimit > 0 && (bingoPhase === 'challenge' || bingoPhase === 'draw')) ? `
+        <div class="space-y-1">
+          <div class="flex justify-between items-center text-[11px] font-bold text-slate-500">
+            <span>⏱ 造句倒數</span>
+            <span id="bingo-timer-text" class="text-xs font-black text-slate-600">${bingoTimerRemaining}s</span>
+          </div>
+          <div class="h-2 bg-white/90 rounded-full overflow-hidden border border-stone-200">
+            <div id="bingo-timer-bar" class="h-full bg-[#0F766E] transition-all duration-500" style="width: ${Math.max(0, Math.min(100, (bingoTimerRemaining / bingoTimerLimit) * 100))}%;"></div>
+          </div>
+        </div>
+      ` : '';
+
+      // 預設收合的「語法加分任務」
+      const bonusItem = BINGO_GRAMMAR_BONUSES[bingoGrammarIdx];
+      const grammarDrawerHtml = `
+        <div class="pt-2 border-t border-black/10">
+          <div class="flex items-center justify-center gap-2">
+            <button type="button" onclick="toggleBingoGrammarBonus()" class="text-xs font-bold text-slate-600 hover:text-[#0F766E] flex items-center gap-1">
+              <span>${bingoGrammarOpen ? '🙈 收合語法加分任務' : '💡 語法加分任務（選做 +1 分）'}</span>
+            </button>
+          </div>
+          ${bingoGrammarOpen ? `
+            <div class="mt-2.5 p-3 rounded-2xl bg-white/95 border border-stone-200 text-left space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-black text-[#0F766E]">加分句型：${bonusItem.pattern}</span>
+                <button type="button" onclick="rerollBingoGrammarBonus()" class="text-[11px] font-bold text-slate-500 hover:text-slate-800">↻ 換一個</button>
+              </div>
+              <p class="text-xs text-slate-600">例句：${bonusItem.example}</p>
+              ${bingoPhase === 'challenge' ? `
+                <button type="button" onclick="awardBingoGrammarBonus('${bingoJudgeTeam}')" ${bingoGrammarBonusGiven ? 'disabled' : ''}
+                  class="px-3 py-1 rounded-full text-[11px] font-black transition ${bingoGrammarBonusGiven ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-100 hover:bg-amber-200 text-amber-900'}">
+                  ${bingoGrammarBonusGiven ? '✅ 已加語法分 +1' : `➕ 用上了！給 ${escapeBingoHtml(bingoTeamNames[bingoJudgeTeam])} +1`}
+                </button>
+              ` : bingoPhase === 'draw' ? `
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="awardBingoGrammarBonus('O')" ${bingoGrammarBonusGiven ? 'disabled' : ''}
+                    class="px-2.5 py-1 rounded-full text-[11px] font-black bg-teal-50 hover:bg-teal-100 text-[#0F766E] disabled:opacity-40">
+                    ${bingoGrammarBonusGiven ? '✅ 已加分' : `➕ ${escapeBingoHtml(bingoTeamNames.O)} +1`}
+                  </button>
+                  <button type="button" onclick="awardBingoGrammarBonus('X')" ${bingoGrammarBonusGiven ? 'disabled' : ''}
+                    class="px-2.5 py-1 rounded-full text-[11px] font-black bg-rose-50 hover:bg-rose-100 text-rose-600 disabled:opacity-40">
+                    ${bingoGrammarBonusGiven ? '✅ 已加分' : `➕ ${escapeBingoHtml(bingoTeamNames.X)} +1`}
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      // 情況 1：連線成功 → 造句挑戰與搶答機制
+      if (bingoPhase === 'challenge') {
+        const isO = bingoJudgeTeam === 'O';
+        const oppTeam = isO ? 'X' : 'O';
+        const judgeName = escapeBingoHtml(bingoTeamNames[bingoJudgeTeam]);
+        const oppName = escapeBingoHtml(bingoTeamNames[oppTeam]);
+        const boxCls = bingoStealActive
+          ? 'bg-amber-50 border-amber-400'
+          : (isO ? 'bg-teal-50 border-teal-300' : 'bg-rose-50 border-rose-300');
+        const headingText = bingoStealActive
+          ? `🔥 搶答時間！換 ${judgeName} 用這 3 詞造句！`
+          : `🎉 ${judgeName} 連線成功！`;
+        const headingColor = bingoStealActive
+          ? 'text-amber-900'
+          : (isO ? 'text-[#0F766E]' : 'text-rose-700');
+
+        banner.className = `max-w-lg mx-auto p-5 rounded-3xl border-2 text-center space-y-4 ${boxCls}`;
+        banner.innerHTML = `
+          <div class="space-y-1">
+            <div class="text-lg sm:text-xl font-black ${headingColor}">${headingText}</div>
+            <p class="text-xs font-bold text-slate-600">把 3 個詞放進 1 句（+2 分）或 2 句小對話（+1 分）</p>
+          </div>
+          ${timerBarHtml}
+          <div class="flex flex-wrap items-center justify-center gap-2">${wordChipsHtml}</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="awardBingoPoints('${bingoJudgeTeam}', 1)"
+              class="py-2.5 px-3 rounded-xl bg-white border-2 border-emerald-500 text-emerald-700 hover:bg-emerald-50 text-xs sm:text-sm font-black transition">
+              ✅ 造句成功 (+1)
+            </button>
+            <button type="button" onclick="awardBingoPoints('${bingoJudgeTeam}', 2)"
+              class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-black shadow-sm transition">
+              🌟 一句神造句 (+2)
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <button type="button" onclick="stealBingoTurn()"
+              class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-black shadow-sm transition">
+              🔥 換 ${oppName} 搶答！
+            </button>
+            <button type="button" onclick="skipBingoRound()"
+              class="px-3.5 py-2 rounded-xl bg-white border border-stone-300 text-slate-600 hover:bg-stone-50 text-xs font-bold transition">
+              ⏭ 跳過本局
+            </button>
+          </div>
+          ${grammarDrawerHtml}
+        `;
+        renderBingoCountdownOnly();
+        return;
+      }
+
+      // 情況 2：平手（和局）→ 「終極隨機 3 詞」反轉彩蛋加賽
+      if (bingoPhase === 'draw') {
+        const nameO = escapeBingoHtml(bingoTeamNames.O);
+        const nameX = escapeBingoHtml(bingoTeamNames.X);
+        banner.className = "max-w-lg mx-auto p-5 rounded-3xl border-2 border-amber-400 bg-amber-50 text-center space-y-4";
+        banner.innerHTML = `
+          <div class="space-y-1">
+            <div class="text-lg sm:text-xl font-black text-amber-900">⚡ 平手加賽！終極隨機 3 詞</div>
+            <p class="text-xs font-bold text-amber-800">兩隊舉手搶答！先用下面 3 個詞造句成功就得分</p>
+          </div>
+          ${timerBarHtml}
+          <div class="flex flex-wrap items-center justify-center gap-2">${wordChipsHtml}</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="awardBingoPoints('O', 1)"
+              class="py-2.5 px-3 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white text-xs sm:text-sm font-black shadow-sm transition">
+              🏆 ${nameO} 得分 (+1)
+            </button>
+            <button type="button" onclick="awardBingoPoints('X', 1)"
+              class="py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-black shadow-sm transition">
+              🏆 ${nameX} 得分 (+1)
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <button type="button" onclick="rerollBingoTieWords()"
+              class="px-3.5 py-1.5 rounded-xl bg-white border border-amber-300 text-amber-900 hover:bg-amber-100 text-xs font-bold transition">
+              ↻ 重抽 3 個詞
+            </button>
+            <button type="button" onclick="skipBingoRound()"
+              class="px-3.5 py-1.5 rounded-xl bg-white border border-stone-300 text-slate-600 hover:bg-stone-50 text-xs font-bold transition">
+              ⏭ 跳過本局
+            </button>
+          </div>
+          ${grammarDrawerHtml}
+        `;
+        renderBingoCountdownOnly();
+        return;
+      }
+
+      // 情況 3：已結算本局
+      if (bingoPhase === 'scored' && bingoRoundSummary) {
+        banner.className = "max-w-lg mx-auto p-5 rounded-3xl border-2 border-emerald-300 bg-emerald-50/80 text-center space-y-4";
+        banner.innerHTML = `
+          <div class="space-y-1">
+            <div class="text-lg sm:text-xl font-black text-emerald-900">${bingoRoundSummary.title}</div>
+            <p class="text-xs font-bold text-emerald-800">${bingoRoundSummary.sub}</p>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-2 opacity-95">${wordChipsHtml}</div>
+          <button type="button" onclick="nextBingoRound()"
+            class="px-7 py-3 rounded-2xl bg-[#0F766E] hover:bg-teal-800 text-white text-sm sm:text-base font-black shadow-md transition">
+            ▶ 下一局（保留分數）
+          </button>
+        `;
+      }
+    }
+
+    function toggleBingoGrammarBonus() {
+      bingoGrammarOpen = !bingoGrammarOpen;
+      renderBingoChallengePanel();
+    }
+
+    function rerollBingoGrammarBonus() {
+      if (BINGO_GRAMMAR_BONUSES.length > 1) {
+        let next = bingoGrammarIdx;
+        while (next === bingoGrammarIdx) {
+          next = Math.floor(Math.random() * BINGO_GRAMMAR_BONUSES.length);
+        }
+        bingoGrammarIdx = next;
+      }
+      renderBingoChallengePanel();
+    }
+
+    function awardBingoGrammarBonus(team) {
+      if (bingoGrammarBonusGiven || (team !== 'O' && team !== 'X')) return;
+      bingoGrammarBonusGiven = true;
+      bingoScores[team] += 1;
+      playBingoSfx('score');
+      showToast(`💡 語法加分！${bingoTeamNames[team]} +1 分`);
+      renderBingoScoreboard();
+      renderBingoChallengePanel();
+    }
+
+    function stealBingoTurn() {
+      if (bingoPhase !== 'challenge') return;
+      bingoJudgeTeam = (bingoJudgeTeam === 'O') ? 'X' : 'O';
+      bingoStealActive = true;
+      playBingoSfx('steal');
+      if (bingoTimerLimit > 0) startBingoCountdown(true);
+      showToast(`🔥 換 ${bingoTeamNames[bingoJudgeTeam]} 搶答！`);
+      renderBingoScoreboard();
+      renderBingoChallengePanel();
+    }
+
+    function rerollBingoTieWords() {
+      if (bingoPhase !== 'draw') return;
+      bingoTieIndices = shuffleArray([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, 3);
+      playBingoSfx('draw');
+      if (bingoTimerLimit > 0) startBingoCountdown(true);
+      renderRingGrid();
+      renderBingoChallengePanel();
+    }
+
+    function awardBingoPoints(team, pts) {
+      if (team !== 'O' && team !== 'X') return;
+      stopBingoCountdown();
+      bingoScores[team] += pts;
+      bingoPhase = 'scored';
+      playBingoSfx('score');
+      const bonusNote = bingoGrammarBonusGiven ? '（含語法加分）' : '';
+      bingoRoundSummary = {
+        title: `🏆 ${escapeBingoHtml(bingoTeamNames[team])} 獲得 +${pts} 分！${bonusNote}`,
+        sub: `目前比數：${escapeBingoHtml(bingoTeamNames.O)} ${bingoScores.O} : ${bingoScores.X} ${escapeBingoHtml(bingoTeamNames.X)}`
+      };
+      renderBingoAll();
+    }
+
+    function skipBingoRound() {
+      stopBingoCountdown();
+      bingoPhase = 'scored';
+      bingoRoundSummary = {
+        title: '本局跳過（不計分）',
+        sub: `目前比數：${escapeBingoHtml(bingoTeamNames.O)} ${bingoScores.O} : ${bingoScores.X} ${escapeBingoHtml(bingoTeamNames.X)}`
+      };
+      renderBingoAll();
+    }
+
+    // 鍵盤空白鍵快捷鎖定（僅在賓果連線分頁進行中生效，且不干擾輸入框）
+    document.addEventListener('keydown', (e) => {
+      if (e.code !== 'Space' && e.key !== ' ') return;
+      if (e.repeat) return;
+      const gamePanel = document.getElementById('panel-game');
+      if (!gamePanel || !gamePanel.classList.contains('active')) return;
+      if (currentGameSub !== 'ring') return;
+      if (bingoPhase !== 'playing') return;
+
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable)) return;
+
+      e.preventDefault();
+      tossRing();
+    });
 
     /* --- 遊戲 4：句子重組（對應 scr_01 ~ scr_15） --- */
     let scrDeck = [], scrIdx = 0, scrSelected = [], scrPool = [];
