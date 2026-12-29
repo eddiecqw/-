@@ -468,14 +468,22 @@
         </div>
       </div>
 
-      <!-- 5 題純音檔聽力選擇題（題目與選項皆無文字！） -->
+      <!-- 5 題聽力選擇題（預設純音檔，可切換顯示繁體中文題目／選項與拼音） -->
       <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-stone-200/80 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-xl font-black text-slate-900">聽力挑戰（5 題）</h2>
             <p class="text-xs text-slate-500 mt-0.5">點擊喇叭聽題目與選項，選出正確答案</p>
           </div>
-          <span id="listening-score-badge" class="hidden px-3 py-1 rounded-full bg-teal-50 text-[#0F766E] text-xs font-black">得分：0 / 5</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="listening-score-badge" class="hidden px-3 py-1 rounded-full bg-teal-50 text-[#0F766E] text-xs font-black">得分：0 / 5</span>
+            <button type="button" id="listening-toggle-all-btn" onclick="toggleAllListeningText()" class="px-3.5 py-1.5 rounded-full border border-stone-200 bg-white text-slate-600 text-xs font-bold hover:border-[#0F766E] hover:text-[#0F766E] transition flex items-center gap-1">
+              👀 顯示全部題目與選項
+            </button>
+            <button type="button" id="listening-pinyin-btn" onclick="toggleListeningPinyin()" class="hidden px-3 py-1.5 rounded-full border border-stone-200 bg-white text-slate-600 text-xs font-bold hover:border-[#0F766E] hover:text-[#0F766E] transition">
+              拼音
+            </button>
+          </div>
         </div>
 
         <div id="listening-quiz-container" class="space-y-4"></div>
@@ -1341,17 +1349,19 @@
       }
     ];
 
-    // 5 題純音檔聽力測驗（題目與選項在畫面上無文字，只播音檔）
+    // 5 題聽力測驗（預設純音檔，可由按鈕切換顯示繁體中文題目／選項與拼音）
     const LISTENING_QUESTIONS = [
       {
         id: 1,
         promptKey: "q1_prompt",
         promptText: "第一題，這次學校放幾天假？",
+        displayPrompt: "這次學校放幾天假？",
+        promptPy: "Zhè cì xuéxiào fàng jǐ tiān jià?",
         options: [
-          { label: "A", key: "q1_optA", text: "兩天" },
-          { label: "B", key: "q1_optB", text: "三天" },
-          { label: "C", key: "q1_optC", text: "四天" },
-          { label: "D", key: "q1_optD", text: "五天" }
+          { label: "A", key: "q1_optA", text: "兩天", py: "liǎng tiān" },
+          { label: "B", key: "q1_optB", text: "三天", py: "sān tiān" },
+          { label: "C", key: "q1_optC", text: "四天", py: "sì tiān" },
+          { label: "D", key: "q1_optD", text: "五天", py: "wǔ tiān" }
         ],
         answer: 1
       },
@@ -1359,11 +1369,13 @@
         id: 2,
         promptKey: "q2_prompt",
         promptText: "第二題，中明什麼時候去過太魯閣？",
+        displayPrompt: "中明什麼時候去過太魯閣？",
+        promptPy: "Zhōngmíng shénme shíhòu qù guò Tàilǔgé?",
         options: [
-          { label: "A", key: "q2_optA", text: "小學四年級的時候" },
-          { label: "B", key: "q2_optB", text: "小學五年級的時候" },
-          { label: "C", key: "q2_optC", text: "小學六年級的時候" },
-          { label: "D", key: "q2_optD", text: "中學一年級的時候" }
+          { label: "A", key: "q2_optA", text: "小學四年級的時候", py: "xiǎoxué sì niánjí de shíhòu" },
+          { label: "B", key: "q2_optB", text: "小學五年級的時候", py: "xiǎoxué wǔ niánjí de shíhòu" },
+          { label: "C", key: "q2_optC", text: "小學六年級的時候", py: "xiǎoxué liù niánjí de shíhòu" },
+          { label: "D", key: "q2_optD", text: "中學一年級的時候", py: "zhōngxué yì niánjí de shíhòu" }
         ],
         answer: 2
       },
@@ -1371,11 +1383,13 @@
         id: 3,
         promptKey: "q3_prompt",
         promptText: "第三題，放假的時候，國安後來去哪裡玩了？",
+        displayPrompt: "放假的時候，國安後來去哪裡玩了？",
+        promptPy: "Fàngjià de shíhòu, Guó'ān hòulái qù nǎlǐ wán le?",
         options: [
-          { label: "A", key: "q3_optA", text: "高雄西子灣" },
-          { label: "B", key: "q3_optB", text: "花蓮太魯閣" },
-          { label: "C", key: "q3_optC", text: "台中合歡山" },
-          { label: "D", key: "q3_optD", text: "南投日月潭" }
+          { label: "A", key: "q3_optA", text: "高雄西子灣", py: "Gāoxióng Xīzǐwān" },
+          { label: "B", key: "q3_optB", text: "花蓮太魯閣", py: "Huālián Tàilǔgé" },
+          { label: "C", key: "q3_optC", text: "台中合歡山", py: "Táizhōng Héhuān Shān" },
+          { label: "D", key: "q3_optD", text: "南投日月潭", py: "Nántóu Rìyuè Tán" }
         ],
         answer: 0
       },
@@ -1383,11 +1397,13 @@
         id: 4,
         promptKey: "q4_prompt",
         promptText: "第四題，從台北搭高鐵去高雄，需要多少時間？",
+        displayPrompt: "從台北搭高鐵去高雄，需要多少時間？",
+        promptPy: "Cóng Táiběi dā gāotiě qù Gāoxióng, xūyào duōshǎo shíjiān?",
         options: [
-          { label: "A", key: "q4_optA", text: "一個小時" },
-          { label: "B", key: "q4_optB", text: "一個半小時" },
-          { label: "C", key: "q4_optC", text: "三個半小時" },
-          { label: "D", key: "q4_optD", text: "四個小時" }
+          { label: "A", key: "q4_optA", text: "一個小時", py: "yí ge xiǎoshí" },
+          { label: "B", key: "q4_optB", text: "一個半小時", py: "yí ge bàn xiǎoshí" },
+          { label: "C", key: "q4_optC", text: "三個半小時", py: "sān ge bàn xiǎoshí" },
+          { label: "D", key: "q4_optD", text: "四個小時", py: "sì ge xiǎoshí" }
         ],
         answer: 1
       },
@@ -1395,11 +1411,13 @@
         id: 5,
         promptKey: "q5_prompt",
         promptText: "第五題，中明住的旅館有什麼問題？",
+        displayPrompt: "中明住的旅館有什麼問題？",
+        promptPy: "Zhōngmíng zhù de lǚguǎn yǒu shénme wèntí?",
         options: [
-          { label: "A", key: "q5_optA", text: "房間太小了" },
-          { label: "B", key: "q5_optB", text: "離車站太遠了" },
-          { label: "C", key: "q5_optC", text: "沒有車票了" },
-          { label: "D", key: "q5_optD", text: "浴室沒有水" }
+          { label: "A", key: "q5_optA", text: "房間太小了", py: "fángjiān tài xiǎo le" },
+          { label: "B", key: "q5_optB", text: "離車站太遠了", py: "lí chēzhàn tài yuǎn le" },
+          { label: "C", key: "q5_optC", text: "沒有車票了", py: "méiyǒu chēpiào le" },
+          { label: "D", key: "q5_optD", text: "浴室沒有水", py: "yùshì méiyǒu shuǐ" }
         ],
         answer: 3
       }
@@ -1965,6 +1983,8 @@
     let isDlgPinyinVisible = false;
     let listeningSelections = {};
     let listeningSubmitted = false;
+    let listeningRevealed = new Set();
+    let listeningShowPinyin = false;
 
     function updateDialogueProgressUI(cur, dur) {
       const bar = document.getElementById('dlg-progress-bar');
@@ -2069,33 +2089,122 @@
       `).join('');
     }
 
-    // 5 題無文字純音檔聽力測驗
+    function updateListeningTextControlsUI() {
+      const toggleAllBtn = document.getElementById('listening-toggle-all-btn');
+      const pyBtn = document.getElementById('listening-pinyin-btn');
+      const allRevealed = listeningRevealed.size === LISTENING_QUESTIONS.length;
+      const anyRevealed = listeningRevealed.size > 0;
+
+      if (toggleAllBtn) {
+        toggleAllBtn.textContent = allRevealed ? '🙈 隱藏全部題目與選項' : '👀 顯示全部題目與選項';
+        toggleAllBtn.className = allRevealed
+          ? 'px-3.5 py-1.5 rounded-full border border-[#0F766E] bg-teal-50 text-[#0F766E] text-xs font-bold hover:bg-teal-100/70 transition flex items-center gap-1'
+          : 'px-3.5 py-1.5 rounded-full border border-stone-200 bg-white text-slate-600 text-xs font-bold hover:border-[#0F766E] hover:text-[#0F766E] transition flex items-center gap-1';
+      }
+
+      if (pyBtn) {
+        pyBtn.classList.toggle('hidden', !anyRevealed);
+        pyBtn.textContent = listeningShowPinyin ? '隱藏拼音' : '顯示拼音';
+        pyBtn.className = `${anyRevealed ? '' : 'hidden '}px-3 py-1.5 rounded-full border text-xs font-bold transition ${
+          listeningShowPinyin
+            ? 'border-[#0F766E] bg-teal-50 text-[#0F766E] hover:bg-teal-100/70'
+            : 'border-stone-200 bg-white text-slate-600 hover:border-[#0F766E] hover:text-[#0F766E]'
+        }`;
+      }
+    }
+
+    function toggleAllListeningText() {
+      if (listeningRevealed.size === LISTENING_QUESTIONS.length) {
+        listeningRevealed.clear();
+      } else {
+        LISTENING_QUESTIONS.forEach(q => listeningRevealed.add(q.id));
+      }
+      renderListeningQuiz();
+    }
+
+    function toggleListeningQuestionText(qId) {
+      if (listeningRevealed.has(qId)) {
+        listeningRevealed.delete(qId);
+      } else {
+        listeningRevealed.add(qId);
+      }
+      renderListeningQuiz();
+    }
+
+    function toggleListeningPinyin() {
+      listeningShowPinyin = !listeningShowPinyin;
+      renderListeningQuiz();
+    }
+
+    // 5 題聽力測驗（支援全域與單題展開繁體中文及拼音）
     function renderListeningQuiz() {
       const container = document.getElementById('listening-quiz-container');
       if (!container) return;
+      updateListeningTextControlsUI();
+
       container.innerHTML = LISTENING_QUESTIONS.map((q, qIdx) => {
         const picked = listeningSelections[q.id];
+        const isRevealed = listeningRevealed.has(q.id);
         return `
           <div class="rounded-2xl border border-stone-200 p-4 space-y-3 bg-stone-50/60">
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">
                 <span class="w-7 h-7 rounded-full bg-slate-800 text-white text-xs font-black flex items-center justify-center">${qIdx + 1}</span>
                 <button type="button" onclick="playLessonAudio('${q.promptKey}', '${q.promptText}')" class="px-4 py-1.5 rounded-full bg-[#0F766E] text-white text-xs font-bold hover:bg-teal-800 transition flex items-center gap-1.5 shadow-sm">
                   <span>🔊</span><span>播放題目</span>
                 </button>
               </div>
-              ${listeningSubmitted ? `<span class="text-xs font-black ${picked === q.answer ? 'text-emerald-600' : 'text-rose-600'}">${picked === q.answer ? '✅ 答對了' : `❌ 正解：${q.options[q.answer].label}`}</span>` : ''}
+              <div class="flex items-center gap-2">
+                ${listeningSubmitted ? `<span class="text-xs font-black ${picked === q.answer ? 'text-emerald-600' : 'text-rose-600'}">${picked === q.answer ? '✅ 答對了' : `❌ 正解：${q.options[q.answer].label}`}</span>` : ''}
+                <button type="button" onclick="toggleListeningQuestionText(${q.id})" class="px-2.5 py-1 rounded-full border text-xs font-bold transition ${
+                  isRevealed
+                    ? 'bg-teal-50 border-[#0F766E] text-[#0F766E] hover:bg-teal-100/70'
+                    : 'bg-white border-stone-200 text-slate-500 hover:border-[#0F766E] hover:text-[#0F766E]'
+                }">
+                  ${isRevealed ? '🙈 隱藏文字' : '👀 看文字'}
+                </button>
+              </div>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            ${isRevealed ? `
+              <div class="rounded-xl bg-white border border-stone-200/80 px-3.5 py-2.5 space-y-0.5">
+                <p class="text-sm font-bold text-slate-800 leading-relaxed">${q.displayPrompt}</p>
+                ${listeningShowPinyin ? `<p class="text-xs text-[#0F766E] font-medium leading-relaxed">${q.promptPy}</p>` : ''}
+              </div>
+            ` : ''}
+            <div class="${isRevealed ? 'grid grid-cols-1 sm:grid-cols-2 gap-2.5' : 'grid grid-cols-2 sm:grid-cols-4 gap-2'}">
               ${q.options.map((opt, oIdx) => {
                 let cls = "bg-white border-stone-200 text-slate-700";
-                if (picked === oIdx) cls = "bg-teal-50 border-[#0F766E] text-[#0F766E] ring-2 ring-[#0F766E]/20";
+                let badgeCls = "bg-stone-100 text-slate-700";
+                if (picked === oIdx) {
+                  cls = "bg-teal-50 border-[#0F766E] text-[#0F766E] ring-2 ring-[#0F766E]/20";
+                  badgeCls = "bg-teal-100 text-[#0F766E]";
+                }
                 if (listeningSubmitted) {
-                  if (oIdx === q.answer) cls = "bg-emerald-50 border-emerald-500 text-emerald-800";
-                  else if (picked === oIdx && oIdx !== q.answer) cls = "bg-rose-50 border-rose-400 text-rose-700";
+                  if (oIdx === q.answer) {
+                    cls = "bg-emerald-50 border-emerald-500 text-emerald-800";
+                    badgeCls = "bg-emerald-100 text-emerald-800";
+                  } else if (picked === oIdx && oIdx !== q.answer) {
+                    cls = "bg-rose-50 border-rose-400 text-rose-700";
+                    badgeCls = "bg-rose-100 text-rose-700";
+                  }
+                }
+                const cursorCls = listeningSubmitted ? "cursor-default" : "cursor-pointer";
+                if (isRevealed) {
+                  return `
+                    <div onclick="selectListeningOpt(${q.id}, ${oIdx})" class="${cursorCls} rounded-xl border-2 p-3 flex items-center justify-between gap-2.5 transition ${cls}">
+                      <div class="flex items-start gap-2.5 min-w-0">
+                        <span class="shrink-0 w-6 h-6 rounded-lg text-xs font-black flex items-center justify-center mt-0.5 ${badgeCls}">${opt.label}</span>
+                        <div class="min-w-0">
+                          <p class="text-sm font-bold leading-snug">${opt.text}</p>
+                          ${listeningShowPinyin ? `<p class="text-xs text-[#0F766E] font-medium mt-0.5 leading-snug">${opt.py}</p>` : ''}
+                        </div>
+                      </div>
+                      <button type="button" onclick="event.stopPropagation(); playLessonAudio('${opt.key}', '${opt.text}', {voice: FOUNDRY_TTS_CONFIG.voiceMale})" class="shrink-0 px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-teal-100 text-slate-800 text-xs font-bold transition" title="聽選項 ${opt.label}">🔊</button>
+                    </div>
+                  `;
                 }
                 return `
-                  <div onclick="selectListeningOpt(${q.id}, ${oIdx})" class="cursor-pointer rounded-xl border-2 p-2.5 flex items-center justify-between gap-1.5 transition ${cls}">
+                  <div onclick="selectListeningOpt(${q.id}, ${oIdx})" class="${cursorCls} rounded-xl border-2 p-2.5 flex items-center justify-between gap-1.5 transition ${cls}">
                     <span class="text-xs font-black">${opt.label}</span>
                     <button type="button" onclick="event.stopPropagation(); playLessonAudio('${opt.key}', '${opt.text}', {voice: FOUNDRY_TTS_CONFIG.voiceMale})" class="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-teal-100 text-slate-800 text-xs font-bold transition" title="聽選項 ${opt.label}">🔊</button>
                   </div>
@@ -2121,6 +2230,8 @@
         return;
       }
       listeningSubmitted = true;
+      // 送出答案後自動展開全部題目與選項文字，方便直接檢討
+      LISTENING_QUESTIONS.forEach(q => listeningRevealed.add(q.id));
       let score = 0;
       LISTENING_QUESTIONS.forEach(q => {
         if (listeningSelections[q.id] === q.answer) score++;
@@ -2145,6 +2256,8 @@
     function resetListeningQuiz() {
       listeningSelections = {};
       listeningSubmitted = false;
+      listeningRevealed.clear();
+      listeningShowPinyin = false;
       document.getElementById('listening-score-badge').classList.add('hidden');
       renderListeningQuiz();
     }
